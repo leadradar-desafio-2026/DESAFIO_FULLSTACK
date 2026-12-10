@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { config } from './config.js';
 import healthRoutes from './routes/health.routes.js';
 import companiesRoutes from './routes/companies.routes.js';
+import provincesRoutes from './routes/provinces.routes.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
@@ -25,6 +26,7 @@ app.use(express.json({ limit: '10kb' }));
 
 app.use('/api', healthRoutes);
 app.use('/api', companiesRoutes);
+app.use('/api', provincesRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
