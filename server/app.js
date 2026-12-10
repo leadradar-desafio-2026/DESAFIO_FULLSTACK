@@ -4,6 +4,7 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import { config } from './config.js';
 import healthRoutes from './routes/health.routes.js';
+import companiesRoutes from './routes/companies.routes.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
@@ -23,7 +24,7 @@ app.use(
 app.use(express.json({ limit: '10kb' }));
 
 app.use('/api', healthRoutes);
-// Aquí Mariela añadirá sus rutas
+app.use('/api', companiesRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
