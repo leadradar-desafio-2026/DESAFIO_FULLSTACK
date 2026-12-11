@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import SearchBar from './components/SearchBar';
 import CompanyCard from './components/CompanyCard';
+import MapPage from './pages/MapPage';
 import { getCompany } from './services/api';
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
       {loading && <p>Cargando…</p>}
       {error && <p role="alert">{error}</p>}
       {company && <CompanyCard company={company} />}
+      <MapPage />
     </main>
   );
 }
