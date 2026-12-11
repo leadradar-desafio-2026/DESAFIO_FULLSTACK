@@ -9,6 +9,8 @@ const MOCK_FILE = new URL('../mock/companies.json', import.meta.url);
 let companies;
 
 async function loadCompanies() {
+  // TODO API de Data: cuando esté lista, pedir aquí las empresas con fetch
+  // a config.dataApiUrl (y config.dataApiKey) en vez de leer el mock.
   if (!companies) {
     companies = JSON.parse(await readFile(MOCK_FILE, 'utf8'));
   }
@@ -18,4 +20,8 @@ async function loadCompanies() {
 export async function findCompanyByDomain(domain) {
   const all = await loadCompanies();
   return all.find((company) => company.domain === domain) ?? null;
+}
+
+export async function getAllCompanies() {
+  return loadCompanies();
 }
