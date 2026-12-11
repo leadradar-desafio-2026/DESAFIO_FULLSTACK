@@ -1,0 +1,64 @@
+function euros(amount) {
+  return amount.toLocaleString('es-ES') + ' €';
+}
+
+// Panel de la derecha del mapa: cifras de la provincia y sus 5 mejores empresas
+export default function ProvincePanel({ province, totals, top, loading, error, onClear }) {
+  // Sin provincia elegida: suma de toda España
+  const all = Object.values(totals);
+  const summary = province
+    ? totals[province.code] || { companies: 0, expectedValue: 0 }
+    : {
+        companies: all.reduce((sum, t) => sum + t.companies, 0),
+        expectedValue: all.reduce((sum, t) => sum + t.expectedValue, 0),
+      };
+
+  return (
+    <aside className="province-panel">
+      <div className="province-panel-head">
+        <h3>{province ? province.name : 'Toda España'}</h3>
+        {province && (
+          <button type="button" className="link-button" onClick={onClear}>
+            Quitar ×
+          </button>
+        )}
+      </div>
+
+      <div className="kpis">
+        <div>
+          <strong>{summary.companies}</strong>
+          <span>empresas objetivo</span>
+        </div>
+        <div>
+          <strong className="accent">{euros(summary.expectedValue)}</strong>
+          <span>valor esperado</span>
+        </div>
+      </div>
+
+      {!province && <p className="muted">Toca una provincia para ver sus mejores empresas.</p>}
+      {province && loading && <p className="muted">Cargando...</p>}
+      {province && error && <p role="alert">{error}</p>}
+      {province && !loading && !error && top.length === 0 && (
+        <p className="muted">No hay empresas objetivo en esta provincia.</p>
+      )}
+
+      {top.length > 0 && (
+        <ol className="top-list">
+          {top.map((company, index) => (
+            <li key={company.domain}>
+              <span className="rank">{index + 1}</span>
+              <span className="top-name">
+                <strong>{company.name}</strong>
+                <small>{company.domain}</small>
+              </span>
+              <span className="top-value">
+                <strong>{Math.round(company.purchase_probability * 100)} %</strong>
+                <small>{euros(company.expected_value_eur)}</small>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </aside>
+  );
+}

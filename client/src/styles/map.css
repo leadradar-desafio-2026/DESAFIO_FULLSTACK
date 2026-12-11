@@ -1,0 +1,169 @@
+/* Estilos del mapa. Usan las variables de Mariela (global.css);
+   el segundo valor es el que se usa mientras no existan. */
+.map-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.map-card,
+.province-panel {
+  background: var(--panel, #111829);
+  border: 1px solid var(--line, #243050);
+  border-radius: var(--radius, 14px);
+  padding: 16px;
+  color: var(--text, #e7ecf7);
+}
+
+/* Mapa */
+.heatmap {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.heatmap .province {
+  stroke: var(--bg, #0a0f1c);
+  stroke-width: 0.6;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.heatmap .province:hover {
+  opacity: 0.8;
+}
+
+.heatmap .province.selected {
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.heatmap .composition-border {
+  fill: none;
+  stroke: var(--line, #243050);
+}
+
+/* Leyenda */
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted, #8a96b3);
+}
+
+.map-legend-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+}
+
+/* Panel de la derecha */
+.province-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.province-panel-head h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted, #8a96b3);
+  margin: 0;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  color: var(--accent, #f5b400);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.kpis {
+  display: flex;
+  gap: 22px;
+  margin: 10px 0 12px;
+}
+
+.kpis strong {
+  display: block;
+  font-size: 22px;
+}
+
+.kpis span {
+  font-size: 12px;
+  color: var(--muted, #8a96b3);
+}
+
+.accent {
+  color: var(--accent, #f5b400);
+}
+
+.muted {
+  color: var(--muted, #8a96b3);
+  font-size: 14px;
+}
+
+/* Lista del top 5 */
+.top-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.top-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #243050);
+}
+
+.top-list li:last-child {
+  border-bottom: 0;
+}
+
+.rank {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent, #f5b400);
+  color: #1a1300;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.top-name,
+.top-value {
+  display: flex;
+  flex-direction: column;
+}
+
+.top-value {
+  margin-left: auto;
+  text-align: right;
+}
+
+.top-value strong {
+  color: var(--accent, #f5b400);
+}
+
+.top-list small {
+  font-size: 12px;
+  color: var(--muted, #8a96b3);
+}
+
+/* Móvil: el panel pasa debajo del mapa */
+@media (max-width: 760px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+}

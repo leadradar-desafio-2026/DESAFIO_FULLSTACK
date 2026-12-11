@@ -5,36 +5,54 @@ import spain from 'es-atlas/es/provinces.json';
 
 const WIDTH = 600;
 const HEIGHT = 500;
-const COLORS = ['#2a2a2a', '#6b5000', '#a87c00', '#f5b400'];
+
+// De poco valor (azul oscuro) a mucho valor (amarillo y rojo), como en el mockup
+export const COLORS = ['#1e2948', '#3b4978', '#f5b400', '#ef4444'];
+const EMPTY = '#151d33';
 
 const provinces = feature(spain, spain.objects.provinces);
 const projection = geoConicConformalSpain().fitSize([WIDTH, HEIGHT], provinces);
 const drawPath = geoPath(projection);
 
-function colorFor(value, max) {
-  if (!value || !max) {
-    return COLORS[0];
-  }
-
-  const level = Math.ceil((value / max) * (COLORS.length - 1));
-  return COLORS[level];
+// Mezcla dos colores "#rrggbb" según t (0 = el primero, 1 el segundo)
+function mix(from, to, t) {
+  const a = from.match(/\w\w/g).map((h) => parseInt(h, 16));
+  const b = to.match(/\w\w/g).map((h) => parseInt(h, 16));
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
 }
 
-export default function HeatMap({ totals, onSelect }) {
+// Convierte un valor (0 ... max) en un color de la escala
+function colorFor(value, max) {
+  if (!value || !max) {
+    return EMPTY;
+  }
+
+  const t = 0.25 + 0.75 * Math.sqrt(value / max);
+  const scaled = t * (COLORS.length - 1);
+  const i = Math.min(COLORS.length - 2, Math.floor(scaled));
+  return mix(COLORS[i], COLORS[i + 1], scaled - i);
+}
+
+export default function HeatMap({ totals, selectedCode, onSelect }) {
   const max = Math.max(0, ...Object.values(totals).map((total) => total.expectedValue));
 
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Mapa de calor por provincias">
+    <svg
+      className="heatmap"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      role="img"
+      aria-label="Mapa de calor por provincias"
+    >
       {provinces.features.map((province) => {
         const total = totals[province.id];
+        const isSelected = province.id === selectedCode;
 
         return (
           <path
             key={province.id}
+            className={isSelected ? 'province selected' : 'province'}
             d={drawPath(province)}
             fill={colorFor(total?.expectedValue, max)}
-            stroke="#111"
-            strokeWidth={0.5}
             onClick={() =>
               onSelect?.({ code: province.id, name: province.properties.name })
             }
@@ -48,7 +66,7 @@ export default function HeatMap({ totals, onSelect }) {
           </path>
         );
       })}
-      <path d={projection.getCompositionBorders()} fill="none" stroke="#666" />
+      <path className="composition-border" d={projection.getCompositionBorders()} />
     </svg>
   );
 }
