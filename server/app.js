@@ -11,6 +11,9 @@ import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 
+// Render pone un proxy delante: así el límite de peticiones ve la IP real de cada usuario
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigin }));
 app.use(
