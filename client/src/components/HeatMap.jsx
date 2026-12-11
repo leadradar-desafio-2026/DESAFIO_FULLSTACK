@@ -5,7 +5,8 @@ import spain from 'es-atlas/es/provinces.json';
 
 const WIDTH = 600;
 const HEIGHT = 500;
-const COLORS = ['#2a2a2a', '#6b5000', '#a87c00', '#f5b400'];
+export const COLORS = ['#2a2a2a', '#6b5000', '#a87c00', '#f5b400'];
+
 
 const provinces = feature(spain, spain.objects.provinces);
 const projection = geoConicConformalSpain().fitSize([WIDTH, HEIGHT], provinces);
