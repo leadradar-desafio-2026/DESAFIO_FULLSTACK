@@ -1,44 +1,65 @@
 import { useEffect, useState } from 'react';
-import { getTeamLeads } from '../services/api';
+import { getTeamLeads, getSalespeople } from '../services/api';
+import AddSalespersonForm from '../components/AddSalespersonForm';
 import '../styles/team.css';
 
 function euros(amount) {
   return (amount || 0).toLocaleString('es-ES') + ' €';
 }
 
+const STATUS_LABEL = {
+  pendiente: 'Pendiente',
+  llamado: 'Llamado',
+  interesado: 'Interesado',
+  descartado: 'Descartado',
+};
+
 export default function TeamPage() {
   const [leads, setLeads] = useState([]);
+  const [salespeople, setSalespeople] = useState([]);
   const [repFilter, setRepFilter] = useState('todos');
   const [statusFilter, setStatusFilter] = useState('todos');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getTeamLeads()
-      .then(setLeads)
+    Promise.all([getTeamLeads(), getSalespeople()])
+      .then(([teamLeads, people]) => {
+        setLeads(teamLeads);
+        setSalespeople(people);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
-  // Agrupar resumen por comercial
-  const byRep = {};
+  // Resumen por comercial, agrupado por id (dos comerciales pueden llamarse igual).
+  // Salen todos los comerciales, también los que aún no tienen leads.
+  const byRep = new Map();
+  for (const person of salespeople) {
+    byRep.set(person.id, { id: person.id, name: person.name, total: 0, interesados: 0, expectedValue: 0 });
+  }
   for (const lead of leads) {
-    const repName = lead.user?.name || 'Sin asignar';
-    if (!byRep[repName]) {
-      byRep[repName] = { name: repName, total: 0, interesados: 0, expectedValue: 0 };
+    const id = lead.user?.id;
+    if (!byRep.has(id)) {
+      byRep.set(id, { id, name: lead.user?.name || 'Sin asignar', total: 0, interesados: 0, expectedValue: 0 });
     }
-    byRep[repName].total += 1;
-    if (lead.status === 'interesado') byRep[repName].interesados += 1;
-    byRep[repName].expectedValue += lead.company?.expected_value_eur || 0;
+    const rep = byRep.get(id);
+    rep.total += 1;
+    if (lead.status === 'interesado') rep.interesados += 1;
+    rep.expectedValue += lead.company?.expected_value_eur || 0;
   }
 
-  const reps = Object.values(byRep);
+  const reps = [...byRep.values()];
 
   const filteredLeads = leads.filter((lead) => {
-    const repOk = repFilter === 'todos' || lead.user?.name === repFilter;
+    const repOk = repFilter === 'todos' || String(lead.user?.id) === repFilter;
     const statusOk = statusFilter === 'todos' || lead.status === statusFilter;
     return repOk && statusOk;
   });
+
+  function handleAdded(user) {
+    setSalespeople((prev) => [...prev, { ...user, leads: 0 }].sort((a, b) => a.name.localeCompare(b.name)));
+  }
 
   return (
     <section className="team-page">
@@ -50,9 +71,11 @@ export default function TeamPage() {
         <p>Cargando...</p>
       ) : (
         <>
+          <AddSalespersonForm onAdded={handleAdded} />
+
           <div className="team-cards">
             {reps.map((rep) => (
-              <article key={rep.name} className="team-rep-card">
+              <article key={rep.id} className="team-rep-card">
                 <h3>{rep.name}</h3>
                 <div className="team-rep-kpis">
                   <div>
@@ -81,7 +104,7 @@ export default function TeamPage() {
             >
               <option value="todos">Todos los comerciales</option>
               {reps.map((rep) => (
-                <option key={rep.name} value={rep.name}>
+                <option key={rep.id} value={String(rep.id)}>
                   {rep.name}
                 </option>
               ))}
@@ -123,7 +146,7 @@ export default function TeamPage() {
                       <small>{lead.domain}</small>
                     </td>
                     <td>
-                      <span className="team-status">{lead.status}</span>
+                      <span className="team-status">{STATUS_LABEL[lead.status] || lead.status}</span>
                     </td>
                     <td>{Math.round((lead.company?.purchase_probability || 0) * 100)} %</td>
                     <td>{euros(lead.company?.expected_value_eur)}</td>

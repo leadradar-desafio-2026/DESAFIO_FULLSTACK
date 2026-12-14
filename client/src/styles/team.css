@@ -101,3 +101,61 @@
   border: 1px solid var(--line, #243050);
   text-transform: capitalize;
 }
+/* Formulario "Añadir comercial" */
+.team-add {
+  background: var(--panel, #111829);
+  border: 1px solid var(--line, #243050);
+  border-radius: var(--radius, 14px);
+  padding: 16px;
+}
+
+.team-add h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.team-add-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.team-add-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+  font-size: 13px;
+  color: var(--muted, #8a96b3);
+}
+
+.team-add-fields input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #243050);
+  background: var(--panel2, #18213a);
+  color: var(--text, #e7ecf7);
+  font: inherit;
+}
+
+.team-add-btn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent, #f5b400);
+  color: #111;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.team-add-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.team-add-ok {
+  margin: 10px 0 0;
+  color: var(--ok, #22c55e);
+  font-size: 14px;
+}

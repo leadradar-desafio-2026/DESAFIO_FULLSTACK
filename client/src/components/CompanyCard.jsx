@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { addLead } from '../services/api';
+import { addLead, getMyLeads } from '../services/api';
 import './CompanyCard.css';
 
 const MAIL = {
@@ -40,9 +40,21 @@ export default function CompanyCard({ company }) {
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | duplicate | error
   const [saveError, setSaveError] = useState('');
 
+  // Al abrir la ficha miramos si la empresa ya está en mis leads
   useEffect(() => {
+    let active = true;
     setSaveState('idle');
     setSaveError('');
+    getMyLeads()
+      .then((leads) => {
+        if (active && leads.some((lead) => lead.domain === company.domain)) {
+          setSaveState('duplicate');
+        }
+      })
+      .catch(() => {}); // si falla, el botón sigue funcionando y el back avisa del duplicado
+    return () => {
+      active = false;
+    };
   }, [company.domain]);
 
   async function handleSaveLead() {
