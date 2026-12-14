@@ -1,3 +1,5 @@
+import './CompanyCard.css';
+
 const MAIL = {
   m365: 'Microsoft 365',
   exchange_onprem: 'Exchange en servidor propio',
@@ -33,37 +35,74 @@ function euros(amount) {
 }
 
 export default function CompanyCard({ company }) {
+  const percent = Math.round(company.purchase_probability * 100);
+  const status = company.is_target ? 'target' : 'not-target';
+
   return (
-    <article>
-      <h2>{company.name}</h2>
-      <p>
-        {company.domain} · {company.employees} empleados
-      </p>
-      <p>Probabilidad de compra: {Math.round(company.purchase_probability * 100)} %</p>
-      <p>Correo: {MAIL[company.mail_provider] || company.mail_provider}</p>
-      <p>Competidor: {company.competitor ? COMPETITOR[company.competitor] : 'Ninguno'}</p>
-      <p>Valor esperado: {euros(company.expected_value_eur)} al año</p>
+    <article className={`company-card company-card--${status}`}>
+      <div className="company-head">
+        <div className="company-gauge" style={{ '--percent': `${percent}%` }}>
+          <div className="company-gauge-inner">
+            <strong className="company-gauge-value">{percent} %</strong>
+            <small className="company-gauge-label">prob. compra</small>
+          </div>
+        </div>
 
-      <p>Segmento: {SEGMENT[company.segment] || company.segment}</p>
-      <p>
-        Plan recomendado:{' '}
-        {company.recommended_plan
-          ? PLAN[company.recommended_plan] || company.recommended_plan
-          : 'Sin plan: no es objetivo'}
-      </p>
-
-      <div>
-        <h3>Motivos</h3>
-        <ul>
-          {company.top_reasons.map((reason) => (
-            <li key={reason}>{reason}</li>
-          ))}
-        </ul>
+        <div>
+          <h2 className="company-name">{company.name}</h2>
+          <p className="company-meta">
+            {company.domain} · {company.employees} empleados
+          </p>
+          <span className="company-badge">
+            {SEGMENT[company.segment] || company.segment}
+          </span>
+        </div>
       </div>
 
-      <p>
-        <strong>Cómo venderle:</strong> {company.sales_tip}
-      </p>
+      <dl className="company-facts">
+        <div className="company-fact">
+          <dt className="company-fact-label">Correo</dt>
+          <dd className="company-fact-value">
+            {MAIL[company.mail_provider] || company.mail_provider}
+          </dd>
+        </div>
+        <div className="company-fact">
+          <dt className="company-fact-label">Competidor</dt>
+          <dd className="company-fact-value">
+            {company.competitor ? COMPETITOR[company.competitor] : 'Ninguno'}
+          </dd>
+        </div>
+        <div className="company-fact">
+          <dt className="company-fact-label">Plan recomendado</dt>
+          <dd className="company-fact-value">
+            {company.recommended_plan
+              ? PLAN[company.recommended_plan] || company.recommended_plan
+              : '—'}
+          </dd>
+        </div>
+        <div className="company-fact">
+          <dt className="company-fact-label">Valor esperado / año</dt>
+          <dd className="company-fact-value company-fact-value--accent">
+            {euros(company.expected_value_eur)}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="company-details">
+        <section>
+          <h3 className="company-section-title">Por qué</h3>
+          <ul className="company-reasons">
+            {company.top_reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="sales-tip">
+          <h3 className="company-section-title">Cómo venderle</h3>
+          <p>{company.sales_tip}</p>
+        </section>
+      </div>
     </article>
   );
 }

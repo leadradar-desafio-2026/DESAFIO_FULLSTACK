@@ -30,3 +30,15 @@ input {
     color: inherit;
     font: inherit;
 }
+
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 24px 40px;
+}
+
+@media (max-width: 760px) {
+    main {
+        padding: 16px 16px 32px;
+    }
+}
