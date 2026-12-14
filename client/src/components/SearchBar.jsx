@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './SearchBar.css';
 
 const EXAMPLES = ['talleres-norte.es', 'clinica-levante.es', 'papeleria-sol.es'];
 
@@ -19,27 +20,37 @@ export default function SearchBar({ onSearch, loading }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="domain">Dominio de la empresa</label>
-      <input
-        id="domain"
-        type="text"
-        value={domain}
-        onChange={(event) => setDomain(event.target.value)}
-        placeholder="empresa.es"
-        autoComplete="off"
-        maxLength={253}
-      />
-      <button type="submit" disabled={loading || !domain.trim()}>
-        {loading ? 'Analizando…' : 'Analizar'}
-      </button>
+    <form className="search" onSubmit={handleSubmit}>
+      <label htmlFor="domain" className="search-label">
+        Dominio de la empresa
+      </label>
+      <div className="search-row">
+        <input
+          id="domain"
+          className="search-input"
+          type="text"
+          value={domain}
+          onChange={(event) => setDomain(event.target.value)}
+          placeholder="empresa.es"
+          autoComplete="off"
+          maxLength={253}
+        />
+        <button
+          type="submit"
+          className="search-button"
+          disabled={loading || !domain.trim()}
+        >
+          {loading ? 'Analizando…' : 'Analizar'}
+        </button>
+      </div>
 
-      <p>
+      <p className="search-examples">
         Prueba con:{' '}
         {EXAMPLES.map((example) => (
           <button
             key={example}
             type="button"
+            className="search-chip"
             onClick={() => handleExample(example)}
             disabled={loading}
           >
