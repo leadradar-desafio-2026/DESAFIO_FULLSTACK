@@ -9,6 +9,7 @@ import {
   getTeamLeads,
 } from '../services/leads.service.js';
 import { httpError } from '../utils/httpError.js';
+import { onlyFields, parsePage } from '../utils/validate.js';
 
 const LEAD_ID = /^\d{1,9}$/;
 const MAX_NOTE = 500;
@@ -45,13 +46,14 @@ async function withCompany(lead) {
 
 // GET /api/leads  → mis leads
 export async function listMyLeads(req, res) {
-  const leads = await getLeadsByUser(req.user.id);
+  const leads = await getLeadsByUser(req.user.id, parsePage(req.query));
   res.json(await Promise.all(leads.map(withCompany)));
 }
 
 // POST /api/leads  { domain, note? }
 export async function addLead(req, res) {
-  const domain = cleanDomain(req.body?.domain);
+  const body = onlyFields(req.body, ['domain', 'note']);
+  const domain = cleanDomain(body.domain);
   if (!domain) {
     throw httpError(400, 'Dominio no válido');
   }
@@ -59,7 +61,7 @@ export async function addLead(req, res) {
     throw httpError(404, 'Empresa no encontrada');
   }
 
-  const lead = await createLead(req.user.id, domain, parseNote(req.body.note) ?? '');
+  const lead = await createLead(req.user.id, domain, parseNote(body.note) ?? '');
   if (!lead) {
     throw httpError(409, 'Esta empresa ya está en tus leads');
   }
@@ -69,11 +71,12 @@ export async function addLead(req, res) {
 // PATCH /api/leads/:id  { status?, note? }
 export async function editLead(req, res) {
   const id = parseLeadId(req.params.id);
-  const { status } = req.body ?? {};
+  const body = onlyFields(req.body, ['status', 'note']);
+  const { status } = body;
   if (status !== undefined && !LEAD_STATUSES.includes(status)) {
     throw httpError(400, `Estado no válido. Usa: ${LEAD_STATUSES.join(', ')}`);
   }
-  const note = parseNote(req.body?.note);
+  const note = parseNote(body.note);
   if (status === undefined && note === undefined) {
     throw httpError(400, 'No hay nada que cambiar');
   }
@@ -96,6 +99,6 @@ export async function removeLead(req, res) {
 
 // GET /api/team/leads  → solo jefe: los leads de todo el equipo
 export async function listTeamLeads(req, res) {
-  const leads = await getTeamLeads();
+  const leads = await getTeamLeads(parsePage(req.query));
   res.json(await Promise.all(leads.map(withCompany)));
 }

@@ -1,22 +1,20 @@
-// Comprueba el token de sesión que manda el front en la cabecera:
-//   Authorization: Bearer <token>
-import jwt from 'jsonwebtoken';
-import { config } from '../config.js';
+// Comprueba la sesión: el navegador manda la cookie __Host-sid solo, el front no toca ningún token.
+// El usuario y su rol salen SIEMPRE de la base de datos, nunca de lo que mande el cliente.
+import { findSessionUser } from '../services/sessions.service.js';
+import { readSessionCookie } from '../utils/sessionCookie.js';
 import { httpError } from '../utils/httpError.js';
 
-export function requireAuth(req, res, next) {
-  const [scheme, token] = (req.headers.authorization || '').split(' ');
-  if (scheme !== 'Bearer' || !token) {
+export async function requireAuth(req, res, next) {
+  const token = readSessionCookie(req);
+  if (!token) {
     throw httpError(401, 'Inicia sesión para continuar');
   }
 
-  try {
-    // algorithms fijo: así nadie puede colar un token "sin firma" (alg: none)
-    const payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-    req.user = { id: Number(payload.sub), role: payload.role, name: payload.name };
-  } catch {
+  const user = await findSessionUser(token);
+  if (!user) {
     throw httpError(401, 'Sesión caducada o no válida. Vuelve a iniciar sesión');
   }
+  req.user = user;
   next();
 }
 

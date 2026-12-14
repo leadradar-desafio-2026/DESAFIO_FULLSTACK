@@ -1,18 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-const TOKEN_KEY = 'leadradar_token';
+// El front y la API van por la misma web: Vercel (y Vite en local) pasan /api al back.
+// Así la cookie de sesión es de "esta web" y el navegador la manda sola.
+const API_URL = '/api';
 
-// --- Sesión (el token se guarda en sessionStorage) ---
-export function getToken() {
-  return sessionStorage.getItem(TOKEN_KEY);
-}
-
-export function saveToken(token) {
-  sessionStorage.setItem(TOKEN_KEY, token);
-}
-
-export function clearToken() {
-  sessionStorage.removeItem(TOKEN_KEY);
-}
+// La sesión va en una cookie HttpOnly que pone el servidor: JavaScript no la ve ni la guarda.
 
 // App.jsx registra aquí qué hacer si la sesión caduca (volver al login)
 let onUnauthorized = () => {};
@@ -23,8 +13,6 @@ export function setOnUnauthorized(callback) {
 // --- Petición común ---
 async function request(path, { method = 'GET', body } = {}) {
   const headers = {};
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response;
@@ -32,6 +20,7 @@ async function request(path, { method = 'GET', body } = {}) {
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
+      credentials: 'same-origin',
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -46,7 +35,6 @@ async function request(path, { method = 'GET', body } = {}) {
   if (!response.ok) {
     // Sesión caducada o token no válido (pero no en el propio login)
     if (response.status === 401 && path !== '/auth/login') {
-      clearToken();
       onUnauthorized();
     }
     throw new Error(data?.error || 'Error inesperado. Inténtalo más tarde.');
@@ -71,8 +59,11 @@ export function getProvinceCompanies(code) {
 // --- Login ---
 export async function login(email, password) {
   const data = await request('/auth/login', { method: 'POST', body: { email, password } });
-  saveToken(data.token);
   return data.user;
+}
+
+export function logout() {
+  return request('/auth/logout', { method: 'POST' });
 }
 
 export function getMe() {

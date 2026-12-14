@@ -4,7 +4,6 @@ import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { newDb } from 'pg-mem';
 
 const PASSWORD = 'contraseña-de-prueba';
@@ -27,11 +26,12 @@ vi.mock('../db/pool.js', () => {
 const { pool } = await import('../db/pool.js');
 const { default: app } = await import('../app.js');
 
-const tokens = {};
+const cookies = {};
 
+// Inicia sesión y devuelve la cookie de sesión tal y como la mandaría el navegador
 async function loginAs(email) {
   const res = await request(app).post('/api/auth/login').send({ email, password: PASSWORD });
-  return res.body.token;
+  return res.headers['set-cookie'][0].split(';')[0];
 }
 
 beforeAll(async () => {
@@ -43,28 +43,44 @@ beforeAll(async () => {
      ('Marta', 'marta@leadradar.es', $1, 'jefe')`,
     [hash],
   );
-  tokens.ana = await loginAs('ana@leadradar.es');
-  tokens.luis = await loginAs('luis@leadradar.es');
-  tokens.marta = await loginAs('marta@leadradar.es');
+  cookies.ana = await loginAs('ana@leadradar.es');
+  cookies.luis = await loginAs('luis@leadradar.es');
+  cookies.marta = await loginAs('marta@leadradar.es');
 });
 
-const auth = (who) => ({ Authorization: `Bearer ${tokens[who]}` });
+const auth = (who) => ({ Cookie: cookies[who] });
 
 describe('POST /api/auth/login', () => {
-  it('con datos correctos devuelve el token y el usuario sin la contraseña', async () => {
+  it('con datos correctos devuelve el usuario (sin contraseña ni token en el cuerpo)', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({ email: '  ANA@leadradar.es ', password: PASSWORD });
     expect(res.status).toBe(200);
-    expect(res.body.token).toBeTruthy();
-    expect(res.body.user).toEqual({ id: 1, name: 'Ana', email: 'ana@leadradar.es', role: 'comercial' });
-    expect(JSON.stringify(res.body)).not.toContain('password');
+    expect(res.body).toEqual({ user: { id: 1, name: 'Ana', email: 'ana@leadradar.es', role: 'comercial' } });
   });
 
-  it('el token lleva el rol y caduca', async () => {
-    const payload = jwt.decode(tokens.marta);
-    expect(payload.role).toBe('jefe');
-    expect(payload.exp).toBeGreaterThan(payload.iat);
+  it('la sesión va en una cookie HttpOnly, Secure, SameSite=Lax y __Host-', async () => {
+    const res = await request(app).post('/api/auth/login').send({ email: 'luis@leadradar.es', password: PASSWORD });
+    const cookie = res.headers['set-cookie'][0];
+    expect(cookie).toMatch(/^__Host-sid=[A-Za-z0-9_-]{43};/);
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('Secure');
+    expect(cookie).toContain('SameSite=Lax');
+    expect(cookie).toContain('Path=/');
+  });
+
+  it('en la base de datos solo se guarda el hash de la sesión, no la cookie', async () => {
+    const token = cookies.ana.split('=')[1];
+    const { rows } = await pool.query('SELECT token_hash FROM sessions');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.map((r) => r.token_hash)).not.toContain(token);
+  });
+
+  it('campos de más en el login → 400', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'ana@leadradar.es', password: PASSWORD, role: 'jefe' });
+    expect(res.status).toBe(400);
   });
 
   it('contraseña mal y email inexistente dan el mismo error (no se puede adivinar quién existe)', async () => {
@@ -81,22 +97,54 @@ describe('POST /api/auth/login', () => {
   });
 });
 
-describe('Protección con token', () => {
-  it('sin token → 401', async () => {
+describe('Protección con sesión', () => {
+  it('sin sesión → 401', async () => {
     const res = await request(app).get('/api/leads');
     expect(res.status).toBe(401);
   });
 
-  it('token inventado o manipulado → 401', async () => {
-    const fake = jwt.sign({ role: 'jefe' }, 'otra-clave', { subject: '1' });
-    const res = await request(app).get('/api/leads').set('Authorization', `Bearer ${fake}`);
+  it('cookie inventada → 401', async () => {
+    const res = await request(app).get('/api/leads').set('Cookie', `__Host-sid=${'a'.repeat(43)}`);
     expect(res.status).toBe(401);
   });
 
-  it('token "sin firma" (alg none) → 401', async () => {
-    const unsigned = jwt.sign({ role: 'jefe' }, null, { algorithm: 'none', subject: '3' });
-    const res = await request(app).get('/api/team/leads').set('Authorization', `Bearer ${unsigned}`);
+  it('el token antiguo de la cabecera Authorization ya no sirve → 401', async () => {
+    const res = await request(app).get('/api/leads').set('Authorization', 'Bearer algo');
     expect(res.status).toBe(401);
+  });
+
+  it('tras 30 min sin actividad la sesión caduca → 401', async () => {
+    const cookie = await loginAs('luis@leadradar.es');
+    await pool.query(`UPDATE sessions SET last_seen_at = $1`, [new Date(Date.now() - 31 * 60 * 1000)]);
+    const res = await request(app).get('/api/auth/me').set('Cookie', cookie);
+    expect(res.status).toBe(401);
+    // Volvemos a abrir las sesiones del resto de tests
+    cookies.ana = await loginAs('ana@leadradar.es');
+    cookies.luis = await loginAs('luis@leadradar.es');
+    cookies.marta = await loginAs('marta@leadradar.es');
+  });
+
+  it('cerrar sesión la borra en el servidor: la misma cookie ya da 401', async () => {
+    const cookie = await loginAs('ana@leadradar.es');
+    const out = await request(app).post('/api/auth/logout').set('Cookie', cookie);
+    expect(out.status).toBe(204);
+    expect(out.headers['set-cookie'][0]).toMatch(/^__Host-sid=;/);
+    const res = await request(app).get('/api/auth/me').set('Cookie', cookie);
+    expect(res.status).toBe(401);
+  });
+
+  it('una petición que cambia datos desde otra web → 403 (CSRF)', async () => {
+    const res = await request(app)
+      .post('/api/leads')
+      .set(auth('ana'))
+      .set('Origin', 'https://web-mala.com')
+      .send({ domain: 'talleres-norte.es' });
+    expect(res.status).toBe(403);
+  });
+
+  it('las respuestas de la API no se guardan en caché', async () => {
+    const res = await request(app).get('/api/auth/me').set(auth('luis'));
+    expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('GET /api/auth/me devuelve quién soy', async () => {
@@ -175,6 +223,22 @@ describe('Leads de cada comercial', () => {
     expect(del.status).toBe(404);
   });
 
+  it('campos de más al guardar o editar → 400', async () => {
+    const add = await request(app).post('/api/leads').set(auth('ana')).send({ domain: 'clinica-levante.es', user_id: 2 });
+    const edit = await request(app).patch(`/api/leads/${leadId}`).set(auth('ana')).send({ status: 'llamado', user_id: 2 });
+    expect(add.status).toBe(400);
+    expect(edit.status).toBe(400);
+  });
+
+  it('paginación: ?limit enorme da como mucho 100 y ?limit raro → 400', async () => {
+    const big = await request(app).get('/api/leads?limit=100000').set(auth('luis'));
+    const one = await request(app).get('/api/leads?limit=1').set(auth('luis'));
+    const bad = await request(app).get('/api/leads?limit=abc').set(auth('luis'));
+    expect(big.status).toBe(200);
+    expect(one.body).toHaveLength(1);
+    expect(bad.status).toBe(400);
+  });
+
   it('id raro → 400', async () => {
     const res = await request(app).delete('/api/leads/abc').set(auth('ana'));
     expect(res.status).toBe(400);
@@ -229,13 +293,16 @@ describe('El jefe da de alta comerciales: /api/team/users', () => {
     expect(JSON.stringify(res.body)).not.toContain('password');
   });
 
-  it('aunque mande role: jefe, siempre se crea como comercial', async () => {
+  it('si intenta mandar role: jefe → 400 y no se crea nada', async () => {
     const res = await request(app)
       .post('/api/team/users')
       .set(auth('marta'))
       .send({ name: 'Intruso', email: 'intruso@leadradar.es', password: 'otra-contraseña-larga', role: 'jefe' });
-    expect(res.status).toBe(201);
-    expect(res.body.role).toBe('comercial');
+    expect(res.status).toBe(400);
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'intruso@leadradar.es', password: 'otra-contraseña-larga' });
+    expect(login.status).toBe(401);
   });
 
   it('el nuevo comercial puede entrar con su contraseña', async () => {
@@ -265,7 +332,38 @@ describe('El jefe da de alta comerciales: /api/team/users', () => {
     const res = await request(app).get('/api/team/users').set(auth('marta'));
     expect(res.status).toBe(200);
     const byName = Object.fromEntries(res.body.map((u) => [u.name, u.leads]));
-    expect(byName).toEqual({ Ana: 0, Intruso: 0, Luis: 2, 'Pedro Nuevo': 0 });
+    expect(byName).toEqual({ Ana: 0, Luis: 2, 'Pedro Nuevo': 0 });
     expect(JSON.stringify(res.body)).not.toContain('password');
+  });
+});
+
+describe('Rutas privadas y registros (checklist de Ciber)', () => {
+  it.each([
+    ['get', '/api/auth/me'],
+    ['get', '/api/leads'],
+    ['post', '/api/leads'],
+    ['patch', '/api/leads/1'],
+    ['delete', '/api/leads/1'],
+    ['get', '/api/team/leads'],
+    ['get', '/api/team/users'],
+    ['post', '/api/team/users'],
+  ])('%s %s sin sesión → 401', async (method, path) => {
+    const res = await request(app)[method](path);
+    expect(res.status).toBe(401);
+  });
+
+  it('el login queda registrado, sin contraseña, email ni cookie', async () => {
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await request(app).post('/api/auth/login').send({ email: 'luis@leadradar.es', password: 'una-mal-escrita' });
+    const ok = await request(app).post('/api/auth/login').send({ email: 'luis@leadradar.es', password: PASSWORD });
+    const logs = spy.mock.calls.map((c) => c.join(' ')).join('\n');
+    spy.mockRestore();
+
+    expect(logs).toContain('"evento":"login_fallido"');
+    expect(logs).toContain('"evento":"login_ok"');
+    expect(logs).not.toContain(PASSWORD);
+    expect(logs).not.toContain('una-mal-escrita');
+    expect(logs).not.toContain('luis@leadradar.es');
+    expect(logs).not.toContain(ok.headers['set-cookie'][0].split(';')[0].split('=')[1]);
   });
 });

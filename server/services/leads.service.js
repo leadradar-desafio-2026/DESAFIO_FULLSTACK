@@ -4,11 +4,12 @@ import { pool } from '../db/pool.js';
 
 export const LEAD_STATUSES = ['pendiente', 'llamado', 'interesado', 'descartado'];
 
-export async function getLeadsByUser(userId) {
+export async function getLeadsByUser(userId, { limit, offset }) {
   const { rows } = await pool.query(
     `SELECT id, domain, status, note, created_at, updated_at
-     FROM leads WHERE user_id = $1 ORDER BY updated_at DESC`,
-    [userId],
+     FROM leads WHERE user_id = $1 ORDER BY updated_at DESC, id DESC
+     LIMIT $2 OFFSET $3`,
+    [userId, limit, offset],
   );
   return rows;
 }
@@ -50,13 +51,15 @@ export async function deleteLead(userId, leadId) {
 }
 
 // Para el jefe: todos los leads con el comercial que los guardó (JOIN de leads y users)
-export async function getTeamLeads() {
+export async function getTeamLeads({ limit, offset }) {
   const { rows } = await pool.query(
     `SELECT l.id, l.domain, l.status, l.note, l.created_at, l.updated_at,
             u.id AS user_id, u.name AS user_name
      FROM leads l
      JOIN users u ON u.id = l.user_id
-     ORDER BY l.updated_at DESC`,
+     ORDER BY l.updated_at DESC, l.id DESC
+     LIMIT $1 OFFSET $2`,
+    [limit, offset],
   );
   return rows.map(({ user_id, user_name, ...lead }) => ({
     ...lead,

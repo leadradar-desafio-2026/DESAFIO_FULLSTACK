@@ -31,14 +31,16 @@ export async function createUser({ name, email, passwordHash, role }) {
 }
 
 // Los comerciales del equipo, con cuántos leads tiene cada uno
-export async function getSalespeople() {
+export async function getSalespeople({ limit, offset }) {
   const { rows } = await pool.query(
     `SELECT u.id, u.name, u.email, u.created_at, COUNT(l.id)::int AS leads
      FROM users u
      LEFT JOIN leads l ON l.user_id = u.id
      WHERE u.role = 'comercial'
      GROUP BY u.id, u.name, u.email, u.created_at
-     ORDER BY u.name`,
+     ORDER BY u.name, u.id
+     LIMIT $1 OFFSET $2`,
+    [limit, offset],
   );
   return rows;
 }

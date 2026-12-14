@@ -6,7 +6,7 @@ import MapPage from './pages/MapPage';
 import LoginPage from './pages/LoginPage';
 import LeadsPage from './pages/LeadsPage';
 import TeamPage from './pages/TeamPage';
-import { getCompany, getMe, getToken, clearToken, setOnUnauthorized } from './services/api';
+import { getCompany, getMe, logout, setOnUnauthorized } from './services/api';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -18,20 +18,23 @@ export default function App() {
 
   useEffect(() => {
     setOnUnauthorized(() => setUser(null));
-    if (!getToken()) {
-      setCheckingSession(false);
-      return;
-    }
 
+    // Preguntamos al servidor si hay sesión (la cookie viaja sola)
     getMe()
       .then((data) => setUser(data.user))
       .catch(() => setUser(null))
       .finally(() => setCheckingSession(false));
   }, []);
 
-  function handleLogout() {
-    clearToken();
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch {
+      // Aunque falle la red, en esta pantalla se cierra igual
+    }
     setUser(null);
+    setCompany(null);
+    setError('');
     setTab('analizar');
   }
 
