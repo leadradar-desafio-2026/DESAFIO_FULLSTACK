@@ -1,3 +1,5 @@
+import './Header.css';
+
 const TABS = [
   { id: 'analizar', label: 'Analizar' },
   { id: 'mapa', label: 'Mapa' },
