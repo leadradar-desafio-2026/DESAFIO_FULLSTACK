@@ -90,3 +90,12 @@ export function deleteLead(id) {
 export function getTeamLeads() {
   return request('/team/leads');
 }
+
+// --- Equipo (solo jefe) ---
+export function getSalespeople() {
+  return request('/team/users');
+}
+
+export function addSalesperson(name, email, password) {
+  return request('/team/users', { method: 'POST', body: { name, email, password } });
+}
