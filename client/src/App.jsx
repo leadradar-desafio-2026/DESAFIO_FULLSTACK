@@ -32,7 +32,11 @@ export default function App() {
           <>
             <SearchBar onSearch={handleSearch} loading={loading} />
             {loading && <p>Cargando…</p>}
-            {error && <p role="alert">{error}</p>}
+            {error && (
+              <p role="alert" className="search-error">
+                {error}
+              </p>
+            )}
             {company && <CompanyCard company={company} />}
           </>
         ) : (
