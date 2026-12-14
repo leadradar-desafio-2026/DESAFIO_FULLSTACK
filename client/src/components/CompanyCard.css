@@ -161,3 +161,42 @@
         grid-template-columns: 1fr;
     }
 }
+
+.company-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, #243050);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.save-lead-btn {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent, #f5b400);
+  color: #1a1300;
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.save-lead-btn:disabled {
+  cursor: default;
+}
+
+.save-lead-btn--saved,
+.save-lead-btn--duplicate {
+  background: rgba(245, 180, 0, 0.14);
+  color: var(--accent, #f5b400);
+  border: 1px solid rgba(245, 180, 0, 0.4);
+}
+
+.save-lead-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 13px;
+}

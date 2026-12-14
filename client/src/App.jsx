@@ -1,15 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
 import CompanyCard from './components/CompanyCard';
 import MapPage from './pages/MapPage';
-import { getCompany } from './services/api';
+import LoginPage from './pages/LoginPage';
+import LeadsPage from './pages/LeadsPage';
+import TeamPage from './pages/TeamPage';
+import { getCompany, getMe, getToken, clearToken, setOnUnauthorized } from './services/api';
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('analizar');
+
+  useEffect(() => {
+    setOnUnauthorized(() => setUser(null));
+    if (!getToken()) {
+      setCheckingSession(false);
+      return;
+    }
+
+    getMe()
+      .then((data) => setUser(data.user))
+      .catch(() => setUser(null))
+      .finally(() => setCheckingSession(false));
+  }, []);
+
+  function handleLogout() {
+    clearToken();
+    setUser(null);
+    setTab('analizar');
+  }
 
   async function handleSearch(domain) {
     setLoading(true);
@@ -24,11 +48,14 @@ export default function App() {
     }
   }
 
+  if (checkingSession) return <p>Cargando...</p>;
+  if (!user) return <LoginPage onLogin={setUser} />;
+
   return (
     <>
-      <Header tab={tab} onTabChange={setTab} />
+      <Header tab={tab} onTabChange={setTab} user={user} onLogout={handleLogout} />
       <main>
-        {tab === 'analizar' ? (
+        {tab === 'analizar' && (
           <>
             <SearchBar onSearch={handleSearch} loading={loading} />
             {loading && <p>Cargando…</p>}
@@ -39,9 +66,10 @@ export default function App() {
             )}
             {company && <CompanyCard company={company} />}
           </>
-        ) : (
-          <MapPage />
         )}
+        {tab === 'mapa' && <MapPage />}
+        {tab === 'leads' && <LeadsPage />}
+        {tab === 'equipo' && user.role === 'jefe' && <TeamPage />}
       </main>
     </>
   );
