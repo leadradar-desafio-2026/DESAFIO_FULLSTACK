@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { addLead } from '../services/api';
 import './CompanyCard.css';
 
 const MAIL = {
@@ -35,8 +37,41 @@ function euros(amount) {
 }
 
 export default function CompanyCard({ company }) {
+  const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | duplicate | error
+  const [saveError, setSaveError] = useState('');
+
+  useEffect(() => {
+    setSaveState('idle');
+    setSaveError('');
+  }, [company.domain]);
+
+  async function handleSaveLead() {
+    setSaveState('saving');
+    setSaveError('');
+    try {
+      await addLead(company.domain);
+      setSaveState('saved');
+    } catch (err) {
+      if (err.message.toLowerCase().includes('ya está')) {
+        setSaveState('duplicate');
+      } else {
+        setSaveState('error');
+        setSaveError(err.message);
+      }
+    }
+  }
+
   const percent = Math.round(company.purchase_probability * 100);
   const status = company.is_target ? 'target' : 'not-target';
+
+  const buttonLabel =
+    saveState === 'saving'
+      ? 'Guardando...'
+      : saveState === 'saved'
+        ? 'Guardado en mis leads'
+        : saveState === 'duplicate'
+          ? 'Ya está en tus leads'
+          : 'Guardar en mis leads';
 
   return (
     <article className={`company-card company-card--${status}`}>
@@ -102,6 +137,22 @@ export default function CompanyCard({ company }) {
           <h3 className="company-section-title">Cómo venderle</h3>
           <p>{company.sales_tip}</p>
         </section>
+      </div>
+
+      <div className="company-actions">
+        <button
+          type="button"
+          className={`save-lead-btn save-lead-btn--${saveState}`}
+          disabled={saveState === 'saving' || saveState === 'saved' || saveState === 'duplicate'}
+          onClick={handleSaveLead}
+        >
+          {buttonLabel}
+        </button>
+        {saveState === 'error' && saveError && (
+          <p role="alert" className="save-lead-error">
+            {saveError}
+          </p>
+        )}
       </div>
     </article>
   );

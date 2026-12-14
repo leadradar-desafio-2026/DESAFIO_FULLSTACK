@@ -1,11 +1,17 @@
 import './Header.css';
 
-const TABS = [
+const BASE_TABS = [
   { id: 'analizar', label: 'Analizar' },
   { id: 'mapa', label: 'Mapa' },
+  { id: 'leads', label: 'Mis leads' },
 ];
 
-export default function Header({ tab, onTabChange }) {
+export default function Header({ tab, onTabChange, user, onLogout }) {
+  const tabs =
+    user?.role === 'jefe'
+      ? [...BASE_TABS, { id: 'equipo', label: 'Equipo' }]
+      : BASE_TABS;
+
   return (
     <header className="header">
       <div className="header-brand">
@@ -14,7 +20,7 @@ export default function Header({ tab, onTabChange }) {
       </div>
 
       <nav className="header-tabs">
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -26,6 +32,15 @@ export default function Header({ tab, onTabChange }) {
           </button>
         ))}
       </nav>
+
+      {user && (
+        <div className="header-user">
+          <span className="header-username">{user.name}</span>
+          <button type="button" className="header-logout" onClick={onLogout}>
+            Cerrar sesión
+          </button>
+        </div>
+      )}
     </header>
   );
 }
