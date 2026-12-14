@@ -1,0 +1,39 @@
+.error-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--bg, #0a0f1c);
+  color: var(--text, #e7ecf7);
+}
+
+.error-card {
+  max-width: 420px;
+  background: var(--panel, #111829);
+  border: 1px solid var(--line, #243050);
+  border-radius: var(--radius, 14px);
+  padding: 28px;
+  text-align: center;
+}
+
+.error-card h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.error-card p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--muted, #8a96b3);
+}
+
+.error-card button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent, #f5b400);
+  color: #1a1300;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

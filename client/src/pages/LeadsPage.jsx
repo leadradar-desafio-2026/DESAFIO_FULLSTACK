@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { leadsToCsv, downloadCsv } from '../utils/exportCsv';
 import { getMyLeads, updateLead, deleteLead } from '../services/api';
 import '../styles/leads.css';
 
@@ -82,6 +83,11 @@ export default function LeadsPage() {
   const visibleLeads =
     filter === 'todos' ? leads : leads.filter((lead) => lead.status === filter);
 
+  function handleDownload() {
+  const today = new Date().toISOString().slice(0, 10);
+  downloadCsv(`mis-leads-${today}.csv`, leadsToCsv(visibleLeads));
+ }
+
   return (
     <section className="leads-page">
       <div className="leads-head">
@@ -99,6 +105,15 @@ export default function LeadsPage() {
             </span>
           </div>
         )}
+
+        <button
+          type="button"
+          className="lead-btn leads-download"
+          onClick={handleDownload}
+          disabled={visibleLeads.length === 0}
+        >
+          Descargar CSV
+        </button>
       </div>
 
       {error && <p role="alert" className="search-error">{error}</p>}
