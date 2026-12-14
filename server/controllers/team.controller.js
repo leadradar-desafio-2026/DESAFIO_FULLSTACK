@@ -2,18 +2,20 @@
 import bcrypt from 'bcryptjs';
 import { createUser, getSalespeople } from '../services/users.service.js';
 import { httpError } from '../utils/httpError.js';
+import { onlyFields, parsePage } from '../utils/validate.js';
+import { securityLog } from '../utils/securityLog.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 10;
 
 // GET /api/team/users  → los comerciales y cuántos leads tiene cada uno
 export async function listSalespeople(req, res) {
-  res.json(await getSalespeople());
+  res.json(await getSalespeople(parsePage(req.query)));
 }
 
 // POST /api/team/users  { name, email, password }  → da de alta un comercial
 export async function addSalesperson(req, res) {
-  const { name, email, password } = req.body ?? {};
+  const { name, email, password } = onlyFields(req.body, ['name', 'email', 'password']);
 
   const cleanName = typeof name === 'string' ? name.trim() : '';
   if (cleanName.length < 2 || cleanName.length > 100) {
@@ -40,5 +42,6 @@ export async function addSalesperson(req, res) {
     throw httpError(409, 'Ya existe un usuario con ese email');
   }
 
+  securityLog(req, 'alta_comercial', { estado: 201, nuevoUsuario: user.id });
   res.status(201).json(user);
 }
