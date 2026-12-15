@@ -1,3 +1,6 @@
+// Lead cualificado: empresa objetivo con probabilidad de compra de 0,5 o más (criterio de Data)
+export const QUALIFIED_MIN = 0.5;
+
 // Agrupa las empresas objetivo por provincia para el mapa de calor
 export function groupByProvince(companies) {
   const totals = {};
@@ -8,9 +11,12 @@ export function groupByProvince(companies) {
     }
     const code = company.province_code;
     if (!totals[code]) {
-      totals[code] = { companies: 0, expectedValue: 0 };
+      totals[code] = { companies: 0, qualified: 0, expectedValue: 0 };
     }
     totals[code].companies += 1;
+    if (company.purchase_probability >= QUALIFIED_MIN) {
+      totals[code].qualified += 1;
+    }
     totals[code].expectedValue += company.expected_value_eur;
   }
 

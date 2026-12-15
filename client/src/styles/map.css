@@ -86,7 +86,8 @@
 
 .kpis {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
   margin: 10px 0 12px;
 }
 

@@ -65,6 +65,8 @@ describe('GET /api/provinces', () => {
     for (const totals of Object.values(res.body)) {
       expect(totals.companies).toBeGreaterThan(0);
       expect(typeof totals.expectedValue).toBe('number');
+      expect(totals.qualified).toBeGreaterThanOrEqual(0);
+      expect(totals.qualified).toBeLessThanOrEqual(totals.companies);
     }
   });
 
