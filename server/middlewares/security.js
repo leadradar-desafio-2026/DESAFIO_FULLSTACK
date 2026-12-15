@@ -16,12 +16,26 @@ export function noStore(req, res, next) {
 }
 
 // Protección CSRF (guía de Ciber, tema 4): las peticiones que cambian datos
-// solo se aceptan desde nuestras webs. Los navegadores siempre mandan Origin en ellas.
+// solo se aceptan si vienen de nuestras webs. Los navegadores siempre mandan Origin en ellas.
+// Si falta el Origin (revisión de Ciber de la PR #17), se rechaza, salvo una alternativa
+// controlada: un Referer que sea de una de nuestras webs.
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
+// Saca el origen (https://dominio) de una URL; null si no es una URL válida
+function originOf(url) {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 export function checkOrigin(req, res, next) {
-  const { origin } = req.headers;
-  if (!SAFE_METHODS.includes(req.method) && origin && !config.corsOrigin.includes(origin)) {
+  if (SAFE_METHODS.includes(req.method)) {
+    return next();
+  }
+  const origin = req.headers.origin ?? originOf(req.headers.referer);
+  if (!origin || !config.corsOrigin.includes(origin)) {
     throw httpError(403, 'Origen no permitido');
   }
   next();
