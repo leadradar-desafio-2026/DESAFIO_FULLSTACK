@@ -139,7 +139,7 @@ describe('Protección con sesión', () => {
       .post('/api/leads')
       .set(auth('ana'))
       .set('Origin', 'https://web-mala.com')
-      .send({ domain: 'talleres-norte.es' });
+      .send({ domain: 'gestoria-benesol.example' });
     expect(res.status).toBe(403);
   });
 
@@ -148,7 +148,7 @@ describe('Protección con sesión', () => {
     const res = await supertest(app)
       .post('/api/leads')
       .set(auth('ana'))
-      .send({ domain: 'talleres-norte.es' });
+      .send({ domain: 'gestoria-benesol.example' });
     expect(res.status).toBe(403);
   });
 
@@ -182,7 +182,7 @@ describe('Protección con sesión', () => {
   });
 
   it('las rutas públicas siguen sin pedir token', async () => {
-    const res = await request(app).get('/api/companies/talleres-norte.es');
+    const res = await request(app).get('/api/companies/gestoria-benesol.example');
     expect(res.status).toBe(200);
   });
 });
@@ -194,19 +194,19 @@ describe('Leads de cada comercial', () => {
     const res = await request(app)
       .post('/api/leads')
       .set(auth('ana'))
-      .send({ domain: 'https://www.talleres-norte.es', note: 'Llamar el lunes' });
+      .send({ domain: 'https://www.gestoria-benesol.example', note: 'Llamar el lunes' });
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
-      domain: 'talleres-norte.es',
+      domain: 'gestoria-benesol.example',
       status: 'pendiente',
       note: 'Llamar el lunes',
-      company: { name: 'Talleres Norte S.L.', expected_value_eur: 11367 },
+      company: { name: 'Gestoría Benesol S.A.', expected_value_eur: 15847 },
     });
     leadId = res.body.id;
   });
 
   it('guardarla dos veces → 409', async () => {
-    const res = await request(app).post('/api/leads').set(auth('ana')).send({ domain: 'talleres-norte.es' });
+    const res = await request(app).post('/api/leads').set(auth('ana')).send({ domain: 'gestoria-benesol.example' });
     expect(res.status).toBe(409);
   });
 
@@ -218,15 +218,15 @@ describe('Leads de cada comercial', () => {
   });
 
   it('Luis puede guardar la misma empresa (cada uno tiene sus leads)', async () => {
-    const res = await request(app).post('/api/leads').set(auth('luis')).send({ domain: 'talleres-norte.es' });
+    const res = await request(app).post('/api/leads').set(auth('luis')).send({ domain: 'gestoria-benesol.example' });
     expect(res.status).toBe(201);
   });
 
   it('cada comercial solo ve los suyos', async () => {
-    await request(app).post('/api/leads').set(auth('luis')).send({ domain: 'clinica-levante.es' });
+    await request(app).post('/api/leads').set(auth('luis')).send({ domain: 'panificadora-viter.example' });
     const ana = await request(app).get('/api/leads').set(auth('ana'));
     const luis = await request(app).get('/api/leads').set(auth('luis'));
-    expect(ana.body.map((l) => l.domain)).toEqual(['talleres-norte.es']);
+    expect(ana.body.map((l) => l.domain)).toEqual(['gestoria-benesol.example']);
     expect(luis.body).toHaveLength(2);
   });
 
@@ -252,7 +252,7 @@ describe('Leads de cada comercial', () => {
   });
 
   it('campos de más al guardar o editar → 400', async () => {
-    const add = await request(app).post('/api/leads').set(auth('ana')).send({ domain: 'clinica-levante.es', user_id: 2 });
+    const add = await request(app).post('/api/leads').set(auth('ana')).send({ domain: 'panificadora-viter.example', user_id: 2 });
     const edit = await request(app).patch(`/api/leads/${leadId}`).set(auth('ana')).send({ status: 'llamado', user_id: 2 });
     expect(add.status).toBe(400);
     expect(edit.status).toBe(400);
@@ -436,7 +436,7 @@ describe('GET /api/companies (listado)', () => {
 
   it('no incluye empresas no objetivo', async () => {
     const res = await get('/api/companies?province=29&limit=100');
-    expect(res.body.items.map((company) => company.domain)).not.toContain('papeleria-sol.es');
+    expect(res.body.items.map((company) => company.domain)).not.toContain('academia-dobedra.example');
   });
 
   it('el total no cambia al pasar de página', async () => {
