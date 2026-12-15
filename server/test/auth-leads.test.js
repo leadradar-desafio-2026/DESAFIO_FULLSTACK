@@ -395,3 +395,80 @@ describe('Rutas privadas y registros (checklist de Ciber)', () => {
     expect(logs).not.toContain(ok.headers['set-cookie'][0].split(';')[0].split('=')[1]);
   });
 });
+
+// Sin cifras exactas: solo comprobamos la forma, los filtros y el orden
+describe('GET /api/companies (listado)', () => {
+  // El listado pide sesión: entramos como Ana (sesión propia, para no depender de otros tests)
+  let cookie;
+  const get = (url) => request(app).get(url).set('Cookie', cookie);
+  beforeAll(async () => {
+    cookie = await loginAs('ana@leadradar.es');
+  });
+
+  it('sin sesión → 401', async () => {
+    const res = await request(app).get('/api/companies');
+    expect(res.status).toBe(401);
+  });
+
+  it('sin parámetros → 200 con { total, items }, 20 por página como mucho', async () => {
+    const res = await get('/api/companies');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBeGreaterThan(0);
+    expect(res.body.items.length).toBeLessThanOrEqual(20);
+  });
+
+  it('aplica los filtros y ordena de mayor a menor', async () => {
+    const res = await get(
+      '/api/companies?province=28&sector=&plan=&minProb=0.5&sort=purchase_probability&limit=50',
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.items.length).toBeLessThanOrEqual(50);
+    for (const company of res.body.items) {
+      expect(company.province_code).toBe('28');
+      expect(company.purchase_probability).toBeGreaterThanOrEqual(0.5);
+    }
+    for (let i = 1; i < res.body.items.length; i++) {
+      expect(res.body.items[i - 1].purchase_probability).toBeGreaterThanOrEqual(
+        res.body.items[i].purchase_probability,
+      );
+    }
+  });
+
+  it('no incluye empresas no objetivo', async () => {
+    const res = await get('/api/companies?province=29&limit=100');
+    expect(res.body.items.map((company) => company.domain)).not.toContain('papeleria-sol.es');
+  });
+
+  it('el total no cambia al pasar de página', async () => {
+    const page1 = await get('/api/companies?limit=20&offset=0');
+    const page2 = await get('/api/companies?limit=20&offset=20');
+    expect(page2.body.total).toBe(page1.body.total);
+    expect(page2.body.items[0].domain).not.toBe(page1.body.items[0].domain);
+  });
+
+  it('provincia sin empresas → total 0 y lista vacía', async () => {
+    const res = await get('/api/companies?province=99');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ total: 0, items: [] });
+  });
+
+  it.each([
+    ['parámetro desconocido', 'foo=1'],
+    ['provincia mal', 'province=abc'],
+    ['sector que no existe', 'sector=piratas'],
+    ['plan que no existe', 'plan=plan_9'],
+    ['minProb > 1', 'minProb=1.5'],
+    ['minProb negativa', 'minProb=-0.1'],
+    ['minProb no numérica', 'minProb=mucha'],
+    ['sort que no existe', 'sort=name'],
+    ['sort heredado de Object', 'sort=constructor'],
+    ['limit no permitido', 'limit=30'],
+    ['limit por encima de 100', 'limit=1000'],
+    ['offset negativo', 'offset=-1'],
+    ['parámetro repetido', 'sector=retail&sector=sanidad'],
+  ])('%s (?%s) → 400', async (_, qs) => {
+    const res = await get(`/api/companies?${qs}`);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeTruthy();
+  });
+});
