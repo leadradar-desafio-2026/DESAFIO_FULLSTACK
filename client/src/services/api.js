@@ -57,10 +57,6 @@ export function getProvinces() {
   return request('/provinces');
 }
 
-export function getProvinceCompanies(code) {
-  return request(`/provinces/${encodeURIComponent(code)}/companies`);
-}
-
 // --- Login ---
 export async function login(email, password) {
   const data = await request('/auth/login', { method: 'POST', body: { email, password } });
