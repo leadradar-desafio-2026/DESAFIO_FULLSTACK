@@ -217,9 +217,10 @@ describe('Leads de cada comercial', () => {
     expect(missing.status).toBe(404);
   });
 
-  it('Luis puede guardar la misma empresa (cada uno tiene sus leads)', async () => {
+  it('la empresa es exclusiva: si la lleva Ana, Luis no puede guardarla → 409 con su nombre', async () => {
     const res = await request(app).post('/api/leads').set(auth('luis')).send({ domain: 'gestoria-benesol.example' });
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'Esta empresa ya la lleva Ana' });
   });
 
   it('cada comercial solo ve los suyos', async () => {
@@ -227,7 +228,7 @@ describe('Leads de cada comercial', () => {
     const ana = await request(app).get('/api/leads').set(auth('ana'));
     const luis = await request(app).get('/api/leads').set(auth('luis'));
     expect(ana.body.map((l) => l.domain)).toEqual(['gestoria-benesol.example']);
-    expect(luis.body).toHaveLength(2);
+    expect(luis.body.map((l) => l.domain)).toEqual(['panificadora-viter.example']);
   });
 
   it('Ana cambia el estado y la nota de su lead', async () => {
@@ -237,6 +238,31 @@ describe('Leads de cada comercial', () => {
       .send({ status: 'llamado', note: 'Interesados en marzo' });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'llamado', note: 'Interesados en marzo' });
+  });
+
+  describe('Quién lleva la empresa: GET /api/companies/:domain/owner', () => {
+    it('sin sesión → 401', async () => {
+      const res = await request(app).get('/api/companies/gestoria-benesol.example/owner');
+      expect(res.status).toBe(401);
+    });
+
+    it('Luis ve que la lleva Ana y en qué estado, pero no su nota', async () => {
+      const res = await request(app).get('/api/companies/gestoria-benesol.example/owner').set(auth('luis'));
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ owner: { name: 'Ana', status: 'llamado', mine: false } });
+    });
+
+    it('Ana ve que es suya', async () => {
+      const res = await request(app).get('/api/companies/WWW.Gestoria-Benesol.EXAMPLE/owner').set(auth('ana'));
+      expect(res.body.owner).toMatchObject({ name: 'Ana', mine: true });
+    });
+
+    it('empresa libre → owner null; dominio no válido → 400', async () => {
+      const free = await request(app).get('/api/companies/academia-dobedra.example/owner').set(auth('ana'));
+      const bad = await request(app).get('/api/companies/localhost/owner').set(auth('ana'));
+      expect(free.body).toEqual({ owner: null });
+      expect(bad.status).toBe(400);
+    });
   });
 
   it('estado inventado → 400', async () => {
@@ -282,9 +308,9 @@ describe('Vista del jefe: GET /api/team/leads', () => {
   it('el jefe ve los leads de todos con el nombre del comercial', async () => {
     const res = await request(app).get('/api/team/leads').set(auth('marta'));
     expect(res.status).toBe(200);
-    expect(res.body).toHaveLength(3);
+    expect(res.body).toHaveLength(2);
     const owners = res.body.map((l) => l.user.name).sort();
-    expect(owners).toEqual(['Ana', 'Luis', 'Luis']);
+    expect(owners).toEqual(['Ana', 'Luis']);
     expect(res.body[0].company).toBeTruthy();
   });
 });
@@ -296,6 +322,14 @@ describe('Borrar', () => {
     expect(res.status).toBe(204);
     const after = await request(app).get('/api/leads').set(auth('ana'));
     expect(after.body).toEqual([]);
+  });
+
+  it('al borrarla, la empresa queda libre para otro comercial', async () => {
+    const owner = await request(app).get('/api/companies/gestoria-benesol.example/owner').set(auth('luis'));
+    expect(owner.body).toEqual({ owner: null });
+    const res = await request(app).post('/api/leads').set(auth('luis')).send({ domain: 'gestoria-benesol.example' });
+    expect(res.status).toBe(201);
+    await request(app).delete(`/api/leads/${res.body.id}`).set(auth('luis'));
   });
 });
 
@@ -360,7 +394,7 @@ describe('El jefe da de alta comerciales: /api/team/users', () => {
     const res = await request(app).get('/api/team/users').set(auth('marta'));
     expect(res.status).toBe(200);
     const byName = Object.fromEntries(res.body.map((u) => [u.name, u.leads]));
-    expect(byName).toEqual({ Ana: 0, Luis: 2, 'Pedro Nuevo': 0 });
+    expect(byName).toEqual({ Ana: 0, Luis: 1, 'Pedro Nuevo': 0 });
     expect(JSON.stringify(res.body)).not.toContain('password');
   });
 });
@@ -400,7 +434,8 @@ describe('Rutas privadas y registros (checklist de Ciber)', () => {
 describe('GET /api/companies (listado)', () => {
   // El listado pide sesión: entramos como Ana (sesión propia, para no depender de otros tests)
   let cookie;
-  const get = (url) => request(app).get(url).set('Cookie', cookie);
+  // Otra IP (trust proxy): este archivo hace más de 100 peticiones y gastaría el cupo por minuto
+  const get = (url) => request(app).get(url).set('Cookie', cookie).set('X-Forwarded-For', '10.0.0.2');
   beforeAll(async () => {
     cookie = await loginAs('ana@leadradar.es');
   });
@@ -437,6 +472,14 @@ describe('GET /api/companies (listado)', () => {
   it('no incluye empresas no objetivo', async () => {
     const res = await get('/api/companies?province=29&limit=100');
     expect(res.body.items.map((company) => company.domain)).not.toContain('academia-dobedra.example');
+  });
+
+  it('cada empresa dice quién la lleva (nombre y estado, sin nota)', async () => {
+    const res = await get('/api/companies?province=46&sort=purchase_probability&limit=20');
+    const viter = res.body.items.find((company) => company.domain === 'panificadora-viter.example');
+    expect(viter.owner).toEqual({ name: 'Luis', status: 'pendiente', mine: false });
+    const free = res.body.items.filter((company) => company.domain !== 'panificadora-viter.example');
+    expect(free.every((company) => company.owner === null)).toBe(true);
   });
 
   it('el total no cambia al pasar de página', async () => {

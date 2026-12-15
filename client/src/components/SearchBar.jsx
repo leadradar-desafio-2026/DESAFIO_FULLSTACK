@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './SearchBar.css';
 
-const EXAMPLES = ['gestoria-benesol.example', 'panificadora-viter.example', 'academia-dobedra.example'];
+// value: lo último que se analizó (por ejemplo, al tocar una empresa de la lista de abajo)
+export default function SearchBar({ onSearch, loading, value = '' }) {
+  const [domain, setDomain] = useState(value);
 
-export default function SearchBar({ onSearch, loading }) {
-  const [domain, setDomain] = useState('');
+  useEffect(() => {
+    setDomain(value);
+  }, [value]);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -12,11 +15,6 @@ export default function SearchBar({ onSearch, loading }) {
     if (value) {
       onSearch(value);
     }
-  }
-
-  function handleExample(example) {
-    setDomain(example);
-    onSearch(example);
   }
 
   return (
@@ -43,21 +41,6 @@ export default function SearchBar({ onSearch, loading }) {
           {loading ? 'Analizando…' : 'Analizar'}
         </button>
       </div>
-
-      <p className="search-examples">
-        Prueba con:{' '}
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            className="search-chip"
-            onClick={() => handleExample(example)}
-            disabled={loading}
-          >
-            {example}
-          </button>
-        ))}
-      </p>
     </form>
   );
 }

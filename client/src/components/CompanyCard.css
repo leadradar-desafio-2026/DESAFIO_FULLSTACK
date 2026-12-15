@@ -189,10 +189,21 @@
 }
 
 .save-lead-btn--saved,
-.save-lead-btn--duplicate {
+.save-lead-btn--taken {
   background: rgba(245, 180, 0, 0.14);
   color: var(--accent, #f5b400);
   border: 1px solid rgba(245, 180, 0, 0.4);
+}
+
+.company-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-owner-label {
+  font-size: 12px;
+  color: var(--muted, #8a96b3);
 }
 
 .save-lead-error {

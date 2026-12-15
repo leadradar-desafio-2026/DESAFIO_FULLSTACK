@@ -48,31 +48,6 @@
     cursor: not-allowed;
 }
 
-.search-examples {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.search-chip {
-    min-height: 40px;
-    padding: 4px 12px;
-    background: none;
-    border: 1px dashed var(--line);
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.search-chip:hover {
-    color: var(--text);
-    border-color: var(--muted);
-}
-
 .search-error {
     margin-bottom: 16px;
     color: var(--bad);

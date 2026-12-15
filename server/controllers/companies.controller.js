@@ -9,6 +9,7 @@ import {
   SORT_FIELDS,
   PAGE_SIZES,
 } from '../services/companyList.service.js';
+import { getOwners, ownerView } from '../services/leads.service.js';
 import { httpError } from '../utils/httpError.js';
 import { onlyFields } from '../utils/validate.js';
 
@@ -60,15 +61,23 @@ export async function listCompanies(req, res) {
   const offset = check(param(query, 'offset'), 'offset', (v) => OFFSET.test(v));
 
   const companies = await getAllCompanies();
-  res.json(
-    buildList(companies, {
-      province,
-      sector,
-      plan,
-      minProb: Number(minProb ?? 0),
-      sort: sort ?? 'expected_value',
-      limit: Number(limit ?? PAGE_SIZES[0]),
-      offset: Number(offset ?? 0),
-    }),
-  );
+  const page = buildList(companies, {
+    province,
+    sector,
+    plan,
+    minProb: Number(minProb ?? 0),
+    sort: sort ?? 'expected_value',
+    limit: Number(limit ?? PAGE_SIZES[0]),
+    offset: Number(offset ?? 0),
+  });
+
+  // Quién lleva cada empresa de la página (solo nombre y estado)
+  const owners = await getOwners(page.items.map((company) => company.domain));
+  res.json({
+    ...page,
+    items: page.items.map((company) => ({
+      ...company,
+      owner: ownerView(owners.get(company.domain), req.user.id),
+    })),
+  });
 }

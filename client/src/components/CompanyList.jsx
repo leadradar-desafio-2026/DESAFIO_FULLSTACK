@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import CompanyCard from './CompanyCard';
+import OwnerTag from './OwnerTag';
 import { getCompany, getCompanyList } from '../services/api';
 import '../styles/company-list.css';
 
@@ -201,6 +202,7 @@ export default function CompanyList({ province, onClose }) {
               <th>Probabilidad</th>
               <th>Plan</th>
               <th>Valor esperado</th>
+              <th>Comercial</th>
             </tr>
           </thead>
           <tbody>
@@ -224,6 +226,9 @@ export default function CompanyList({ province, onClose }) {
                 <td data-label="Plan">{PLANS[item.recommended_plan] || '—'}</td>
                 <td data-label="Valor esperado" className="accent">
                   {euros(item.expected_value_eur)}
+                </td>
+                <td data-label="Comercial">
+                  <OwnerTag owner={item.owner} />
                 </td>
               </tr>
             ))}

@@ -7,6 +7,8 @@ import {
   updateLead,
   deleteLead,
   getTeamLeads,
+  getOwners,
+  ownerView,
 } from '../services/leads.service.js';
 import { httpError } from '../utils/httpError.js';
 import { onlyFields, parsePage } from '../utils/validate.js';
@@ -63,9 +65,23 @@ export async function addLead(req, res) {
 
   const lead = await createLead(req.user.id, domain, parseNote(body.note) ?? '');
   if (!lead) {
+    const owner = (await getOwners([domain])).get(domain);
+    if (owner && owner.userId !== req.user.id) {
+      throw httpError(409, `Esta empresa ya la lleva ${owner.name}`);
+    }
     throw httpError(409, 'Esta empresa ya está en tus leads');
   }
   res.status(201).json(await withCompany(lead));
+}
+
+// GET /api/companies/:domain/owner  → quién lleva la empresa (con sesión)
+export async function getCompanyOwner(req, res) {
+  const domain = cleanDomain(req.params.domain);
+  if (!domain) {
+    throw httpError(400, 'Dominio no válido');
+  }
+  const owner = (await getOwners([domain])).get(domain);
+  res.json({ owner: ownerView(owner, req.user.id) });
 }
 
 // PATCH /api/leads/:id  { status?, note? }

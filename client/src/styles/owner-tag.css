@@ -1,0 +1,30 @@
+/* Etiqueta de quién lleva la empresa. Un color por estado del lead */
+.owner-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.owner-tag--free {
+  color: var(--muted, #8a96b3);
+  border-style: dashed;
+}
+
+.owner-tag--pendiente {
+  color: #cbd5e1;
+}
+
+.owner-tag--llamado {
+  color: #7cc4ff;
+}
+
+.owner-tag--interesado {
+  color: #6ee7a0;
+}
+
+.owner-tag--descartado {
+  color: #fca5a5;
+}
