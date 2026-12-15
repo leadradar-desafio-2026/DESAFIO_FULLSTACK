@@ -15,9 +15,10 @@ export default function ProvincePanel({
   // Sin provincia elegida: suma de toda España
   const all = Object.values(totals);
   const summary = province
-    ? totals[province.code] || { companies: 0, expectedValue: 0 }
+    ? totals[province.code] || { companies: 0, qualified: 0, expectedValue: 0 }
     : {
         companies: all.reduce((sum, t) => sum + t.companies, 0),
+        qualified: all.reduce((sum, t) => sum + (t.qualified || 0), 0),
         expectedValue: all.reduce((sum, t) => sum + t.expectedValue, 0),
       };
 
@@ -34,8 +35,12 @@ export default function ProvincePanel({
 
       <div className="kpis">
         <div>
-          <strong>{summary.companies}</strong>
+          <strong>{summary.companies.toLocaleString('es-ES')}</strong>
           <span>empresas objetivo</span>
+        </div>
+        <div title="Empresas objetivo con probabilidad de compra del 50 % o más">
+          <strong>{(summary.qualified || 0).toLocaleString('es-ES')}</strong>
+          <span>leads cualificados</span>
         </div>
         <div>
           <strong className="accent">{euros(summary.expectedValue)}</strong>
