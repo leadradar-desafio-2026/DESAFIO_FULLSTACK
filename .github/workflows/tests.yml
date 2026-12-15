@@ -1,0 +1,51 @@
+# Ejecuta los tests del back y comprueba que el front compila
+# en cada Pull Request y en cada cambio que llega a develop o main.
+# También revisa las librerías con npm audit (guía de Ciber, tema 14).
+name: Tests
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# Solo necesita leer el código (mínimo privilegio)
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Back (tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      # Falla si hay vulnerabilidades altas o críticas en lo que va a producción
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm test
+
+  client:
+    name: Front (build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      # Falla si hay vulnerabilidades altas o críticas en lo que va a producción
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build

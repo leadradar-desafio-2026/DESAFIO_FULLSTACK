@@ -1,14 +1,13 @@
-import express from 'express';
+import app from './app.js';
+import { config } from './config.js';
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+// Sin la base de datos el login no puede funcionar: mejor no arrancar
+const missing = ['DATABASE_URL'].filter((name) => !process.env[name]);
+if (missing.length) {
+  console.error(`Faltan variables en el .env: ${missing.join(', ')}`);
+  process.exit(1);
+}
 
-app.use(express.json());
-
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
-
-app.listen(PORT, () => {
-  console.log(`Servidor en http://localhost:${PORT}`);
+app.listen(config.port, () => {
+  console.log(`Servidor en http://localhost:${config.port}`);
 });
