@@ -41,6 +41,7 @@ function toCompany(row) {
     has_security_team: toBoolean(row.has_security_team, 'has_security_team', domain),
     is_synthetic: toBoolean(row.is_synthetic, 'is_synthetic', domain),
     competitor: row.competitor || null, // '' → null
+    recommended_plan: row.recommended_plan || null, // '' → null, como en el mock
     is_target: toBoolean(row.is_target, 'is_target', domain),
     purchase_probability: toNumber(row.purchase_probability, 'purchase_probability', domain),
     arr_potential_eur: toNumber(row.arr_potential_eur, 'arr_potential_eur', domain),
@@ -50,6 +51,30 @@ function toCompany(row) {
 }
 
 const fromCsv = rows.map(toCompany);
+
+// Comprobaciones del documento de KPIs de Sheila (v0.2): perfil del cliente y rangos.
+// Si alguna empresa no cumple, se avisa y no se escribe nada (como con los repetidos).
+const IT_SECTORS = ['it', 'tecnologia', 'informatica']; // el sector IT son partners, no clientes
+
+function profileProblems(company) {
+  const problems = [];
+  if (!(company.employees >= 1 && company.employees <= 300)) problems.push(`employees = ${company.employees} (debe ir de 1 a 300)`);
+  if (IT_SECTORS.includes(company.sector)) problems.push(`sector IT ("${company.sector}")`);
+  if (!(company.purchase_probability >= 0 && company.purchase_probability <= 1)) problems.push(`purchase_probability = ${company.purchase_probability} (debe ir de 0 a 1)`);
+  if (company.arr_potential_eur < 0 || company.expected_value_eur < 0) problems.push('ARR o valor esperado negativo');
+  if (!/^\d{2}$/.test(company.province_code)) problems.push(`province_code = "${company.province_code}"`);
+  if (!company.is_target && (company.recommended_plan || company.expected_value_eur !== 0)) problems.push('no es objetivo pero tiene plan o valor esperado');
+  return problems;
+}
+
+const invalid = fromCsv
+  .map((company) => ({ domain: company.domain, problems: profileProblems(company) }))
+  .filter((result) => result.problems.length > 0);
+if (invalid.length > 0) {
+  console.error(`${invalid.length} empresas no cumplen las comprobaciones:`);
+  for (const { domain, problems } of invalid.slice(0, 20)) console.error(`- ${domain}: ${problems.join('; ')}`);
+  process.exit(1);
+}
 
 // Las del mock se quedan. Si el script ya se ejecutó antes, quitamos las del
 // CSV que ya estaban para no duplicarlas al volver a ejecutarlo.
