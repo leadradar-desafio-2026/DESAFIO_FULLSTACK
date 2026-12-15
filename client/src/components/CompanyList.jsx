@@ -36,7 +36,8 @@ function euros(amount) {
 }
 
 // Lista de todas las empresas objetivo de una provincia, con filtros y páginas
-export default function CompanyList({ province, onClose }) {
+// open: { domain } para abrir directamente la ficha de una empresa (desde el top 5 del panel)
+export default function CompanyList({ province, onClose, open }) {
   const [filters, setFilters] = useState({
     sector: '',
     plan: '',
@@ -49,6 +50,8 @@ export default function CompanyList({ province, onClose }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [company, setCompany] = useState(null);
+  // Sube en 1 al volver de una ficha: así la lista se pide de nuevo y sale quién lleva cada empresa
+  const [reload, setReload] = useState(0);
   const sectionRef = useRef(null);
 
   // Al abrir la lista, bajamos hasta ella (en el móvil queda debajo del mapa)
@@ -85,7 +88,12 @@ export default function CompanyList({ province, onClose }) {
     return () => {
       active = false;
     };
-  }, [province.code, filters, pageSize, page]);
+  }, [province.code, filters, pageSize, page, reload]);
+
+  // Si el panel pide abrir una empresa, abrimos su ficha
+  useEffect(() => {
+    if (open?.domain) openCompany(open.domain);
+  }, [open]);
 
   // Al cambiar un filtro volvemos a la primera página
   function changeFilter(name, value) {
@@ -102,16 +110,22 @@ export default function CompanyList({ province, onClose }) {
     setError('');
     try {
       setCompany(await getCompany(domain));
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function backToList() {
+    setCompany(null);
+    setReload((n) => n + 1);
   }
 
   // Ficha de una empresa: la misma de "Analizar", con "Guardar en mis leads"
   if (company) {
     return (
       <section className="company-list" ref={sectionRef}>
-        <button type="button" className="link-button" onClick={() => setCompany(null)}>
+        <button type="button" className="link-button" onClick={backToList}>
           ← Volver a la lista
         </button>
         <CompanyCard company={company} />
