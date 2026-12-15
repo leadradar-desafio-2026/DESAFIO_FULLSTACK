@@ -1,7 +1,7 @@
 // Test del límite de peticiones. Va en su propio archivo porque gasta el cupo:
 // Vitest carga la app de nuevo en cada archivo, así no afecta a los demás tests.
 import { describe, it, expect } from 'vitest';
-import request from 'supertest';
+import request from './helpers/request.js';
 import app from '../app.js';
 
 describe('Límite de peticiones', () => {

@@ -1,7 +1,7 @@
 // Límite de intentos de login (guía de Ciber, tema 4). Va en su propio archivo para tener
 // el contador a cero y el límite real de 5 intentos.
 import { describe, it, expect, vi } from 'vitest';
-import request from 'supertest';
+import request from './helpers/request.js';
 
 // Base de datos de mentira: ningún usuario existe, así todos los intentos fallan (401)
 vi.mock('../db/pool.js', () => ({ pool: { query: async () => ({ rows: [] }) } }));

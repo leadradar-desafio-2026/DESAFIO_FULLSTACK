@@ -2,7 +2,8 @@
 // Usamos pg-mem: un PostgreSQL de mentira en memoria, así no hace falta una base de datos real.
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import request from 'supertest';
+import request, { ORIGIN } from './helpers/request.js';
+import supertest from 'supertest';
 import bcrypt from 'bcryptjs';
 import { newDb } from 'pg-mem';
 
@@ -139,6 +140,33 @@ describe('Protección con sesión', () => {
       .set(auth('ana'))
       .set('Origin', 'https://web-mala.com')
       .send({ domain: 'talleres-norte.es' });
+    expect(res.status).toBe(403);
+  });
+
+  it('una petición que cambia datos sin Origin ni Referer → 403 (CSRF)', async () => {
+    // supertest "a secas": no añade el Origin de nuestra web
+    const res = await supertest(app)
+      .post('/api/leads')
+      .set(auth('ana'))
+      .send({ domain: 'talleres-norte.es' });
+    expect(res.status).toBe(403);
+  });
+
+  it('sin Origin pero con un Referer de nuestra web → se acepta', async () => {
+    // Sesión nueva para no cerrar la que usan los demás tests
+    const cookie = await loginAs('luis@leadradar.es');
+    const res = await supertest(app)
+      .post('/api/auth/logout')
+      .set('Cookie', cookie)
+      .set('Referer', `${ORIGIN}/mis-leads`);
+    expect(res.status).toBe(204);
+  });
+
+  it('sin Origin y con un Referer de otra web → 403', async () => {
+    const res = await supertest(app)
+      .post('/api/leads')
+      .set(auth('luis'))
+      .set('Referer', 'https://web-mala.com/pagina');
     expect(res.status).toBe(403);
   });
 

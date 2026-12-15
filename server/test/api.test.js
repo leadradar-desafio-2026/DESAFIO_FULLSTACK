@@ -1,7 +1,7 @@
 // Tests de las rutas de la API: se llama a la app de verdad con Supertest,
 // sin arrancar el servidor ni abrir ningún puerto.
 import { describe, it, expect } from 'vitest';
-import request from 'supertest';
+import request from './helpers/request.js';
 import app from '../app.js';
 
 describe('GET /api/health', () => {
