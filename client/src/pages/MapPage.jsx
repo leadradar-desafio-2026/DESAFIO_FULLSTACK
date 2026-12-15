@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import HeatMap from '../components/HeatMap';
 import MapLegend from '../components/MapLegend';
 import ProvincePanel from '../components/ProvincePanel';
+import CompanyList from '../components/CompanyList';
 import { getProvinces, getProvinceCompanies } from '../services/api';
 import '../styles/map.css';
 
@@ -11,6 +12,7 @@ export default function MapPage() {
   const [selected, setSelected] = useState(null);
   const [top, setTop] = useState([]);
   const [loadingTop, setLoadingTop] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   // Al abrir la página, pide al back los totales por provincia
   useEffect(() => {
@@ -44,6 +46,7 @@ export default function MapPage() {
     setSelected(null);
     setTop([]);
     setError('');
+    setShowAll(false);
   }
 
   return (
@@ -67,8 +70,17 @@ export default function MapPage() {
           loading={loadingTop}
           error={error}
           onClear={clearSelection}
+          onShowAll={() => setShowAll(true)}
         />
       </div>
+
+      {selected && showAll && (
+        <CompanyList
+          key={selected.code}
+          province={selected}
+          onClose={() => setShowAll(false)}
+        />
+      )}
     </section>
   );
 }
