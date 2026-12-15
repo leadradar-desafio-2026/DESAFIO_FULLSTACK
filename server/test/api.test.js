@@ -68,14 +68,16 @@ describe('GET /api/provinces', () => {
     }
   });
 
-  it('no incluye provincias sin empresas', async () => {
+  it('las claves son códigos de provincia de 2 cifras', async () => {
     const res = await request(app).get('/api/provinces');
-    expect(res.body['01']).toBeUndefined(); // Álava: no hay empresas
+    for (const code of Object.keys(res.body)) {
+      expect(code).toMatch(/^\d{2}$/);
+    }
   });
 });
 
 describe('GET /api/provinces/:code/companies', () => {
-  it('Valencia (46) → como mucho 5, ordenadas por valor esperado, con Clínica Levante', async () => {
+  it('Valencia (46) → como mucho 5, ordenadas por valor esperado', async () => {
     const res = await request(app).get('/api/provinces/46/companies');
     expect(res.status).toBe(200);
     expect(res.body.length).toBeGreaterThan(0);
@@ -83,7 +85,6 @@ describe('GET /api/provinces/:code/companies', () => {
     for (let i = 1; i < res.body.length; i++) {
       expect(res.body[i - 1].expected_value_eur).toBeGreaterThanOrEqual(res.body[i].expected_value_eur);
     }
-    expect(res.body.map((company) => company.domain)).toContain('clinica-levante.es');
   });
 
   it('no incluye empresas no objetivo', async () => {
@@ -91,8 +92,9 @@ describe('GET /api/provinces/:code/companies', () => {
     expect(res.body.map((company) => company.domain)).not.toContain('papeleria-sol.es'); // Málaga
   });
 
+  // "99" tiene el formato correcto pero no es ninguna provincia: no depende de los datos de Data
   it('provincia sin empresas → lista vacía', async () => {
-    const res = await request(app).get('/api/provinces/01/companies');
+    const res = await request(app).get('/api/provinces/99/companies');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
   });

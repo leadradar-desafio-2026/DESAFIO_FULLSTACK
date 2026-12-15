@@ -71,7 +71,7 @@
     "name": "Logística Ebro S.A.",
     "province_code": "50",
     "sector": "logistica",
-    "employees": 310,
+    "employees": 290,
     "has_security_team": true,
     "is_synthetic": true,
     "mail_provider": "m365",
@@ -80,11 +80,11 @@
     "is_target": true,
     "purchase_probability": 0.62,
     "recommended_plan": "plan_2_enterprise",
-    "arr_potential_eur": 16368,
-    "expected_value_eur": 10148,
+    "arr_potential_eur": 15312,
+    "expected_value_eur": 9493,
     "top_reasons": [
       "Gateway de Barracuda detectado en el MX",
-      "Tamaño ideal de plantilla (310 empleados)",
+      "Tamaño ideal de plantilla (290 empleados)",
       "Cuenta con equipo interno reducido que busca consolidar herramientas"
     ],
     "sales_tip": "Ofrecer prueba paralela de 30 días destacando el ahorro frente a Barracuda"
@@ -190,17 +190,16 @@
     "is_synthetic": true,
     "mail_provider": "m365",
     "competitor": "sophos",
-    "segment": "competencia",
-    "is_target": true,
-    "purchase_probability": 0.64,
-    "recommended_plan": "plan_1_business",
-    "arr_potential_eur": 7656,
-    "expected_value_eur": 4900,
+    "segment": "fuera",
+    "is_target": false,
+    "purchase_probability": 0.05,
+    "recommended_plan": null,
+    "arr_potential_eur": 0,
+    "expected_value_eur": 0,
     "top_reasons": [
-      "Usa Sophos actualmente sobre Microsoft 365",
-      "Equipo técnico interno abierto a mejorar gestión en consola única"
+      "Empresa del sector IT: es partner, no cliente (respuesta del cliente)"
     ],
-    "sales_tip": "Comparar facilidad de administración en M365 y coste por licencia frente a Sophos"
+    "sales_tip": "No es objetivo: las empresas IT son partners de Hornetsecurity, no clientes"
   },
   {
     "domain": "hotel-brisa.es",
