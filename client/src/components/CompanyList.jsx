@@ -24,7 +24,7 @@ const PLANS = {
 
 const SORTS = {
   expected_value: 'Valor esperado',
-  probability: 'Probabilidad',
+  purchase_probability: 'Probabilidad',
   employees: 'Empleados',
 };
 
