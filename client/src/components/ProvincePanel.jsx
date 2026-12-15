@@ -11,6 +11,7 @@ export default function ProvincePanel({
   error,
   onClear,
   onShowAll,
+  onOpenCompany,
 }) {
   // Sin provincia elegida: suma de toda España
   const all = Object.values(totals);
@@ -54,15 +55,17 @@ export default function ProvincePanel({
         <ol className="top-list">
           {top.map((company, index) => (
             <li key={company.domain}>
-              <span className="rank">{index + 1}</span>
-              <span className="top-name">
-                <strong>{company.name}</strong>
-                <small>{company.domain}</small>
-              </span>
-              <span className="top-value">
-                <strong>{Math.round(company.purchase_probability * 100)} %</strong>
-                <small>{euros(company.expected_value_eur)}</small>
-              </span>
+              <button type="button" className="top-item" onClick={() => onOpenCompany(company.domain)}>
+                <span className="rank">{index + 1}</span>
+                <span className="top-name">
+                  <strong>{company.name}</strong>
+                  <small>{company.domain}</small>
+                </span>
+                <span className="top-value">
+                  <strong>{Math.round(company.purchase_probability * 100)} %</strong>
+                  <small>{euros(company.expected_value_eur)}</small>
+                </span>
+              </button>
             </li>
           ))}
         </ol>

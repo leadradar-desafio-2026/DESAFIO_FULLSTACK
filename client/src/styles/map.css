@@ -117,11 +117,28 @@
 }
 
 .top-list li {
+  border-bottom: 1px solid var(--line, #243050);
+}
+
+/* Cada empresa del top 5 es un botón: abre su ficha debajo */
+.top-item {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line, #243050);
+  min-height: 44px;
+  padding: 10px 6px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.top-item:hover,
+.top-item:focus-visible {
+  background: var(--panel2, #18213a);
 }
 
 .top-list li:last-child {
