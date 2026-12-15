@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { addLead, getMyLeads } from '../services/api';
+import { addLead, getCompanyOwner } from '../services/api';
+import OwnerTag from './OwnerTag';
 import './CompanyCard.css';
 
 const MAIL = {
@@ -37,21 +38,30 @@ function euros(amount) {
 }
 
 export default function CompanyCard({ company }) {
-  const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | duplicate | error
+  const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | taken | error
   const [saveError, setSaveError] = useState('');
+  // Quién la lleva: undefined = cargando, null = libre, { name, status, mine } = la lleva alguien
+  const [owner, setOwner] = useState(undefined);
 
-  // Al abrir la ficha miramos si la empresa ya está en mis leads
+  function loadOwner(active = () => true) {
+    return getCompanyOwner(company.domain)
+      .then((data) => {
+        if (!active()) return;
+        setOwner(data.owner);
+        setSaveState(data.owner ? 'taken' : 'idle');
+      })
+      .catch(() => {
+        if (active()) setOwner(null); // si falla, el botón sigue funcionando y el back avisa
+      });
+  }
+
+  // Al abrir la ficha miramos si la empresa ya la lleva alguien (tú u otro comercial)
   useEffect(() => {
     let active = true;
     setSaveState('idle');
     setSaveError('');
-    getMyLeads()
-      .then((leads) => {
-        if (active && leads.some((lead) => lead.domain === company.domain)) {
-          setSaveState('duplicate');
-        }
-      })
-      .catch(() => {}); // si falla, el botón sigue funcionando y el back avisa del duplicado
+    setOwner(undefined);
+    loadOwner(() => active);
     return () => {
       active = false;
     };
@@ -61,15 +71,13 @@ export default function CompanyCard({ company }) {
     setSaveState('saving');
     setSaveError('');
     try {
-      await addLead(company.domain);
+      const lead = await addLead(company.domain);
+      setOwner({ name: '', status: lead.status, mine: true });
       setSaveState('saved');
     } catch (err) {
-      if (err.message.toLowerCase().includes('ya está')) {
-        setSaveState('duplicate');
-      } else {
-        setSaveState('error');
-        setSaveError(err.message);
-      }
+      setSaveState('error');
+      setSaveError(err.message);
+      loadOwner(); // por si otro comercial la ha guardado justo antes
     }
   }
 
@@ -81,9 +89,11 @@ export default function CompanyCard({ company }) {
       ? 'Guardando...'
       : saveState === 'saved'
         ? 'Guardado en mis leads'
-        : saveState === 'duplicate'
+        : owner?.mine
           ? 'Ya está en tus leads'
-          : 'Guardar en mis leads';
+          : owner
+            ? 'Ya la lleva otro comercial'
+            : 'Guardar en mis leads';
 
   return (
     <article className={`company-card company-card--${status}`}>
@@ -155,11 +165,17 @@ export default function CompanyCard({ company }) {
         <button
           type="button"
           className={`save-lead-btn save-lead-btn--${saveState}`}
-          disabled={saveState === 'saving' || saveState === 'saved' || saveState === 'duplicate'}
+          disabled={owner === undefined || Boolean(owner) || saveState === 'saving'}
           onClick={handleSaveLead}
         >
           {buttonLabel}
         </button>
+        {owner !== undefined && (
+          <span className="company-owner">
+            <span className="company-owner-label">Comercial</span>
+            <OwnerTag owner={owner} />
+          </span>
+        )}
         {saveState === 'error' && saveError && (
           <p role="alert" className="save-lead-error">
             {saveError}

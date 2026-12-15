@@ -48,6 +48,11 @@ export function getCompany(domain) {
   return request(`/companies/${encodeURIComponent(domain)}`);
 }
 
+// Quién lleva la empresa (nombre y estado). Necesita sesión
+export function getCompanyOwner(domain) {
+  return request(`/companies/${encodeURIComponent(domain)}/owner`);
+}
+
 export function getProvinces() {
   return request('/provinces');
 }

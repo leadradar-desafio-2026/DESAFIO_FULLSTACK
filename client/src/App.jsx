@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
 import CompanyCard from './components/CompanyCard';
+import AnalyzeHome, { AnalyzeIntro } from './components/AnalyzeHome';
 import MapPage from './pages/MapPage';
 import LoginPage from './pages/LoginPage';
 import LeadsPage from './pages/LeadsPage';
@@ -15,6 +16,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('analizar');
+  // Lo que se buscó por última vez: el buscador lo enseña también al pulsar un ejemplo
+  const [searched, setSearched] = useState('');
 
   useEffect(() => {
     setOnUnauthorized(() => setUser(null));
@@ -35,6 +38,7 @@ export default function App() {
     setUser(null);
     setCompany(null);
     setError('');
+    setSearched('');
     setTab('analizar');
   }
 
@@ -42,13 +46,24 @@ export default function App() {
     setLoading(true);
     setError('');
     setCompany(null);
+    setSearched(domain);
     try {
       setCompany(await getCompany(domain));
     } catch (err) {
-      setError(err.message);
+      // El 404 del back es seco: aquí lo explicamos con palabras de comercial
+      setError(
+        err.message === 'Empresa no encontrada'
+          ? 'No tenemos esa empresa en la base de Data. Revisa el dominio o prueba con una de las de abajo.'
+          : err.message,
+      );
     } finally {
       setLoading(false);
     }
+  }
+
+  function backToHome() {
+    setCompany(null);
+    setError('');
   }
 
   if (checkingSession) return <p>Cargando...</p>;
@@ -60,14 +75,25 @@ export default function App() {
       <main>
         {tab === 'analizar' && (
           <>
-            <SearchBar onSearch={handleSearch} loading={loading} />
+            {!company && <AnalyzeIntro />}
+            <SearchBar onSearch={handleSearch} loading={loading} value={searched} />
             {loading && <p>Cargando…</p>}
             {error && (
               <p role="alert" className="search-error">
                 {error}
               </p>
             )}
-            {company && <CompanyCard company={company} />}
+            {company && (
+              <>
+                <button type="button" className="link-button back-home" onClick={backToHome}>
+                  ← Volver al inicio
+                </button>
+                <CompanyCard company={company} />
+              </>
+            )}
+            {!company && !loading && (
+              <AnalyzeHome onAnalyze={handleSearch} onGoMap={() => setTab('mapa')} />
+            )}
           </>
         )}
         {tab === 'mapa' && <MapPage />}
