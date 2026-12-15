@@ -6,7 +6,7 @@
 
 Proyecto del Desafío de Tripulaciones de The Bridge (2026) para Hornetsecurity.
 
-[![Tests](https://github.com/leadradar-desafio-2026/LeadRadar_DesafioTripuLaciones/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/leadradar-desafio-2026/LeadRadar_DesafioTripuLaciones/actions/workflows/tests.yml)
+[![Tests](https://github.com/leadradar-desafio-2026/DESAFIO_FULLSTACK/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/leadradar-desafio-2026/DESAFIO_FULLSTACK/actions/workflows/tests.yml)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
@@ -140,7 +140,7 @@ Todas las rutas empiezan por `/api` y responden JSON. Los errores llegan como `{
 |---|---|---|---|
 | GET | `/health` | Público | Comprueba que el back está vivo |
 | GET | `/companies/:domain` | Público | Ficha de una empresa |
-| GET | `/companies` | Público | Listado con filtros y páginas (ver abajo) |
+| GET | `/companies` | Sesión | Listado con filtros y páginas (ver abajo) |
 | GET | `/provinces` | Público | Empresas objetivo y valor esperado por provincia |
 | GET | `/provinces/:code/companies` | Público | Top 5 de una provincia |
 | POST | `/auth/login` | Público | Inicia sesión (deja la cookie) |
@@ -154,7 +154,7 @@ Todas las rutas empiezan por `/api` y responden JSON. Los errores llegan como `{
 | GET | `/team/users` | Jefe | Comerciales del equipo |
 | POST | `/team/users` | Jefe | Dar de alta un comercial |
 
-**Listado de empresas** — `GET /api/companies?province=28&sector=&plan=&minProb=0.5&sort=expected_value&limit=20&offset=0`
+**Listado de empresas** (requiere sesión) — `GET /api/companies?province=28&sector=&plan=&minProb=0.5&sort=expected_value&limit=20&offset=0`
 
 | Parámetro | Valores | Por defecto |
 |---|---|---|
@@ -170,10 +170,10 @@ Devuelve `{ total, items }`. Un parámetro desconocido, repetido o con un valor 
 
 ## Seguridad
 
-Aplicamos los criterios de revisión del equipo de Ciberseguridad, que aprueba todas las PR:
+Aplicamos los criterios de revisión del equipo de Ciberseguridad, que revisa todas las PR a `main`:
 
 - **Sesión en cookie `__Host-sid`** `HttpOnly`, `Secure` y `SameSite=Lax`: el JavaScript del front no puede leerla.
-  En la base de datos solo se guarda el **hash** del identificador de sesión, que caduca a las 8 horas.
+  En la base de datos solo se guarda el **hash** del identificador de sesión, que caduca tras **30 min sin actividad** (y a las **8 h** como máximo).
 - **Contraseñas con bcrypt**, nunca en claro.
 - **Límite de intentos de login** por IP y por cuenta (5 fallos cada 15 min) y límite general de 100 peticiones/min.
 - **Protección CSRF**: las peticiones que cambian datos solo se aceptan si su `Origin` es nuestra web.
@@ -228,6 +228,6 @@ Proyecto del **Desafío de Tripulaciones** de The Bridge, hecho por tres equipos
 |---|---|
 | 💻 **Full Stack** | Web, API, base de datos y despliegue |
 | 📊 **Data** | Datos de las empresas y modelo de probabilidad de compra |
-| 🛡️ **Ciberseguridad** | Criterios de seguridad y revisión de todas las PR |
+| 🛡️ **Ciberseguridad** | Criterios de seguridad y revisión de las PR a `main` |
 
 <!-- TODO: añadir los nombres (y GitHub/LinkedIn si quieren) de cada miembro -->
