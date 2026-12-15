@@ -1,5 +1,6 @@
 /* Script de una sola vez: convierte el CSV de empresas de Data al formato
-del mock y las añade a mock/companies.json (sin borrar las que ya hay).
+del mock y lo escribe en mock/companies.json. El mock queda igual que el CSV
+(sin empresas de prueba), así la app da las mismas cifras que los KPIs de Data.
 Uso, desde server/:  node scripts/csv-a-json.js ../notas-privadas/empresas.csv */
 import { readFile, writeFile } from 'node:fs/promises';
 import { parse } from 'csv-parse/sync';
@@ -76,12 +77,7 @@ if (invalid.length > 0) {
   process.exit(1);
 }
 
-// Las del mock se quedan. Si el script ya se ejecutó antes, quitamos las del
-// CSV que ya estaban para no duplicarlas al volver a ejecutarlo.
-const csvDomains = new Set(fromCsv.map((company) => company.domain));
-const current = JSON.parse(await readFile(MOCK_FILE, 'utf8'));
-const kept = current.filter((company) => !csvDomains.has(company.domain));
-const all = [...kept, ...fromCsv];
+const all = fromCsv;
 
 // Comprobación de dominios repetidos: si hay alguno, no se escribe nada
 const seen = new Set();
@@ -99,4 +95,4 @@ if (repeated.length > 0) {
 }
 
 await writeFile(MOCK_FILE, JSON.stringify(all, null, 2) + '\n');
-console.log(`${kept.length} del mock + ${fromCsv.length} del CSV = ${all.length} empresas`);
+console.log(`${all.length} empresas del CSV de Data en el mock`);

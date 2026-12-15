@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './SearchBar.css';
 
-const EXAMPLES = ['talleres-norte.es', 'clinica-levante.es', 'papeleria-sol.es'];
+const EXAMPLES = ['gestoria-benesol.example', 'panificadora-viter.example', 'academia-dobedra.example'];
 
 export default function SearchBar({ onSearch, loading }) {
   const [domain, setDomain] = useState('');
