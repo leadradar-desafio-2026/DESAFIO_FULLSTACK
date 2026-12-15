@@ -160,3 +160,13 @@
   color: var(--muted, #8a96b3);
   font-size: 14px;
 }
+
+/* Botón Descargar CSV */
+.leads-download {
+  margin-left: auto;
+}
+
+.leads-download:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
