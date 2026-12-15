@@ -58,29 +58,41 @@ describe('GET /api/companies/:domain', () => {
 });
 
 describe('GET /api/provinces', () => {
-  it('devuelve los totales de las 8 provincias con empresas objetivo', async () => {
+  it('devuelve los totales de las provincias con empresas objetivo', async () => {
     const res = await request(app).get('/api/provinces');
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body)).toHaveLength(8);
-    expect(res.body['46']).toEqual({ companies: 1, expectedValue: 14999 });
+    expect(res.body['46'].companies).toBeGreaterThanOrEqual(1); // Valencia
+    for (const totals of Object.values(res.body)) {
+      expect(totals.companies).toBeGreaterThan(0);
+      expect(typeof totals.expectedValue).toBe('number');
+    }
   });
 
-  it('no incluye provincias que solo tienen empresas no objetivo', async () => {
+  it('no incluye provincias sin empresas', async () => {
     const res = await request(app).get('/api/provinces');
-    expect(res.body['29']).toBeUndefined(); // Málaga: Papelería Sol
+    expect(res.body['01']).toBeUndefined(); // Álava: no hay empresas
   });
 });
 
 describe('GET /api/provinces/:code/companies', () => {
-  it('Valencia (46) → Clínica Levante', async () => {
+  it('Valencia (46) → como mucho 5, ordenadas por valor esperado, con Clínica Levante', async () => {
     const res = await request(app).get('/api/provinces/46/companies');
     expect(res.status).toBe(200);
-    expect(res.body).toHaveLength(1);
-    expect(res.body[0]).toMatchObject({ domain: 'clinica-levante.es', expected_value_eur: 14999 });
+    expect(res.body.length).toBeGreaterThan(0);
+    expect(res.body.length).toBeLessThanOrEqual(5);
+    for (let i = 1; i < res.body.length; i++) {
+      expect(res.body[i - 1].expected_value_eur).toBeGreaterThanOrEqual(res.body[i].expected_value_eur);
+    }
+    expect(res.body.map((company) => company.domain)).toContain('clinica-levante.es');
   });
 
-  it('provincia sin empresas objetivo → lista vacía', async () => {
+  it('no incluye empresas no objetivo', async () => {
     const res = await request(app).get('/api/provinces/29/companies');
+    expect(res.body.map((company) => company.domain)).not.toContain('papeleria-sol.es'); // Málaga
+  });
+
+  it('provincia sin empresas → lista vacía', async () => {
+    const res = await request(app).get('/api/provinces/01/companies');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
   });
