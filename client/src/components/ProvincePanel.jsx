@@ -3,7 +3,15 @@ function euros(amount) {
 }
 
 // Panel de la derecha del mapa: cifras de la provincia y sus 5 mejores empresas
-export default function ProvincePanel({ province, totals, top, loading, error, onClear }) {
+export default function ProvincePanel({
+  province,
+  totals,
+  top,
+  loading,
+  error,
+  onClear,
+  onShowAll,
+}) {
   // Sin provincia elegida: suma de toda España
   const all = Object.values(totals);
   const summary = province
@@ -58,6 +66,12 @@ export default function ProvincePanel({ province, totals, top, loading, error, o
             </li>
           ))}
         </ol>
+      )}
+
+      {province && summary.companies > 0 && (
+        <button type="button" className="show-all" onClick={onShowAll}>
+          Ver todas ({summary.companies.toLocaleString('es-ES')})
+        </button>
       )}
     </aside>
   );

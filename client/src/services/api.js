@@ -99,3 +99,15 @@ export function getSalespeople() {
 export function addSalesperson(name, email, password) {
   return request('/team/users', { method: 'POST', body: { name, email, password } });
 }
+
+// Listado de empresas con filtros y páginas (botón "Ver todas" del mapa).
+// Solo manda los filtros que tienen valor: el back rechaza los vacíos (sector=).
+export function getCompanyList(filters) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== '' && value !== undefined && value !== null) {
+      params.set(key, value);
+    }
+  }
+  return request(`/companies?${params}`);
+}
