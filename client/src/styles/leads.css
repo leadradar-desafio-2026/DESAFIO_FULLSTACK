@@ -1,162 +1,253 @@
+/* Mis leads: una fila por empresa, separadas por líneas finas */
 .leads-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .leads-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.leads-head h2 {
-  margin: 0;
+  align-items: flex-end;
+  gap: 16px;
 }
 
 .leads-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-}
-
-.leads-stat {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  color: var(--muted, #8a96b3);
+  gap: 4px 22px;
+  margin-top: 8px;
+  color: var(--muted);
 }
 
 .leads-stat strong {
-  color: var(--text, #e7ecf7);
   margin-right: 4px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.leads-stat--accent strong {
-  color: var(--accent, #f5b400);
+.leads-stat--llamado strong {
+  color: var(--st-llamado);
 }
 
+.leads-stat--interesado strong {
+  color: var(--st-interesado);
+}
+
+.leads-stat--descartado strong {
+  color: var(--st-descartado);
+}
+
+.leads-stat .accent {
+  color: var(--accent);
+}
+
+/* Filtros por estado: texto subrayado, como las pestañas de arriba */
 .leads-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 20px;
+  border-bottom: 1px solid var(--line);
 }
 
 .leads-filter-btn {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  color: var(--muted, #8a96b3);
-  border-radius: 99px;
-  padding: 6px 12px;
-  font: inherit;
-  font-size: 13px;
+  min-height: 44px;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--muted);
+  font-size: 15px;
   cursor: pointer;
 }
 
-.leads-filter-btn.active {
-  border-color: var(--accent, #f5b400);
-  color: var(--accent, #f5b400);
+.leads-filter-btn:hover {
+  color: var(--text);
 }
 
+.leads-filter-btn.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+/* Tabla hecha con filas en rejilla (en el móvil se apilan) */
 .leads-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
-.lead-card {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
-  padding: 16px;
-  color: var(--text, #e7ecf7);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.lead-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) 70px 110px 150px minmax(200px, 2.4fr) 44px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.lead-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+.lead-row--head {
+  padding: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Rayita del color del estado a la izquierda de cada empresa */
+.lead-company {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--st-pendiente);
+}
+
+.lead-row--llamado .lead-company {
+  border-left-color: var(--st-llamado);
+}
+
+.lead-row--interesado .lead-company {
+  border-left-color: var(--st-interesado);
+}
+
+.lead-row--descartado .lead-company {
+  border-left-color: var(--st-descartado);
 }
 
 .lead-title {
-  margin: 0;
   font-size: 16px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lead-domain {
   font-size: 13px;
-  color: var(--muted, #8a96b3);
+  color: var(--muted);
 }
 
-.lead-metrics {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
-}
-
-.lead-metrics strong {
-  color: var(--accent, #f5b400);
-}
-
-.lead-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
+.lead-value {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .lead-select,
 .lead-note-input {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line, #243050);
-  background: var(--bg, #0a0f1c);
-  color: var(--text, #e7ecf7);
-  font: inherit;
-  font-size: 13px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.lead-select:focus,
+.lead-note-input:focus {
+  outline: none;
+  border-color: var(--azure);
+}
+
+.lead-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .lead-note-input {
   flex: 1;
-  min-width: 200px;
+  min-width: 0;
 }
 
-.lead-btn {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line, #243050);
-  background: var(--panel, #111829);
-  color: var(--text, #e7ecf7);
-  font: inherit;
-  font-size: 13px;
+.lead-note .link-button {
+  min-height: 40px;
+}
+
+/* Botón para abrir la nota entera en la ventanita */
+.lead-note-open {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--azure);
   cursor: pointer;
 }
 
-.lead-btn:hover {
-  border-color: var(--accent, #f5b400);
-  color: var(--accent, #f5b400);
+.lead-note-open:hover {
+  border-color: var(--azure);
 }
 
-.lead-btn--danger:hover {
-  border-color: #ef4444;
-  color: #fca5a5;
+.lead-remove {
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lead-remove:hover {
+  border-color: var(--bad);
+  color: var(--bad);
 }
 
 .leads-empty {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
-  padding: 24px;
-  color: var(--muted, #8a96b3);
-  font-size: 14px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.leads-download:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 960px) {
+  .lead-row--head {
+    display: none;
+  }
+
+  .lead-row {
+    grid-template-columns: 1fr auto auto;
+    gap: 10px 16px;
+    padding: 16px 0;
+  }
+
+  .lead-company {
+    grid-column: 1 / -1;
+  }
+
+  .lead-prob {
+    grid-column: 1;
+    color: var(--muted);
+  }
+
+  .lead-value {
+    grid-column: 2 / -1;
+    justify-self: end;
+  }
+
+  .lead-select {
+    grid-column: 1;
+  }
+
+  .lead-remove {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .lead-note {
+    grid-column: 1 / -1;
+  }
 }

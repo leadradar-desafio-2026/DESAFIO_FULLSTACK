@@ -21,15 +21,16 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      # Falla si hay vulnerabilidades altas o críticas en lo que va a producción
-      - run: npm audit --omit=dev --audit-level=high
+      # Falla si hay vulnerabilidades altas o críticas en las librerías,
+      # también en las de desarrollo (revisión de Ciber de la PR #17)
+      - run: npm audit --audit-level=high
       - run: npm test
 
   client:
@@ -39,13 +40,14 @@ jobs:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
-      # Falla si hay vulnerabilidades altas o críticas en lo que va a producción
-      - run: npm audit --omit=dev --audit-level=high
+      # Falla si hay vulnerabilidades altas o críticas en las librerías,
+      # también en las de desarrollo (revisión de Ciber de la PR #17)
+      - run: npm audit --audit-level=high
       - run: npm run build

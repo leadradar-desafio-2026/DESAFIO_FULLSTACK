@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './SearchBar.css';
 
-const EXAMPLES = ['talleres-norte.es', 'clinica-levante.es', 'papeleria-sol.es'];
+// value: lo último que se analizó (por ejemplo, al tocar una empresa de la lista de abajo)
+// placeholder: el texto gris de ayuda; en la ficha invita a analizar otra empresa
+export default function SearchBar({ onSearch, loading, value = '', placeholder = 'empresa.es' }) {
+  const [domain, setDomain] = useState(value);
 
-export default function SearchBar({ onSearch, loading }) {
-  const [domain, setDomain] = useState('');
+  useEffect(() => {
+    setDomain(value);
+  }, [value]);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -12,11 +16,6 @@ export default function SearchBar({ onSearch, loading }) {
     if (value) {
       onSearch(value);
     }
-  }
-
-  function handleExample(example) {
-    setDomain(example);
-    onSearch(example);
   }
 
   return (
@@ -31,7 +30,7 @@ export default function SearchBar({ onSearch, loading }) {
           type="text"
           value={domain}
           onChange={(event) => setDomain(event.target.value)}
-          placeholder="empresa.es"
+          placeholder={placeholder}
           autoComplete="off"
           maxLength={253}
         />
@@ -43,21 +42,6 @@ export default function SearchBar({ onSearch, loading }) {
           {loading ? 'Analizando…' : 'Analizar'}
         </button>
       </div>
-
-      <p className="search-examples">
-        Prueba con:{' '}
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            className="search-chip"
-            onClick={() => handleExample(example)}
-            disabled={loading}
-          >
-            {example}
-          </button>
-        ))}
-      </p>
     </form>
   );
 }

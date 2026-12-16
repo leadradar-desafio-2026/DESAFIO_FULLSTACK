@@ -1,11 +1,11 @@
+/* Cabecera: logo a la izquierda, secciones subrayadas en amarillo a la derecha */
 .header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 12px 24px;
-    background-color: var(--panel);
+    gap: 12px 32px;
+    padding: 18px 48px;
+    background-color: var(--bg);
     border-bottom: 1px solid var(--line);
     position: sticky;
     top: 0;
@@ -15,97 +15,95 @@
 .header-brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 700;
-}
-
-.header-logo {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: conic-gradient(from 200deg, var(--accent), var(--bad), var(--accent));
-    display: grid;
-    place-items: center;
-}
-
-.header-logo::after {
-    content: '';
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: var(--bg);
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 600;
 }
 
 .header-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    padding: 4px;
-    background-color: var(--panel2);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    gap: 8px;
+    margin-left: auto;
 }
 
 .header-tab {
-    min-height: 40px;
-    padding: 8px 16px;
+    min-height: 44px;
+    padding: 0 12px;
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-bottom: 2px solid transparent;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
 }
 
+.header-tab:hover {
+    color: var(--text);
+}
+
 .header-tab--active {
-    background-color: var(--accent);
-    color: var(--bg);
-    font-weight: 700;
+    color: var(--text);
+    border-bottom-color: var(--accent);
 }
 
 .header-user {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
 }
 
 .header-username {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--muted);
 }
 
 .header-logout {
-    min-height: 36px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 0 4px;
     background: none;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 0;
     color: var(--text);
-    font: inherit;
-    font-size: 13px;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
 }
 
 .header-logout:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--azure);
 }
 
 @media (max-width: 760px) {
     .header {
-        padding: 12px 16px;
+        padding: 10px 16px;
+        gap: 8px 16px;
+    }
+
+    /* En el móvil no cabe el nombre: queda solo "Cerrar sesión" junto al logo */
+    .header-username {
+        display: none;
+    }
+
+    .header-user {
+        margin-left: auto;
+        padding-left: 0;
+        border-left: 0;
     }
 
     .header-tabs {
         order: 3;
         width: 100%;
+        margin-left: 0;
         justify-content: space-between;
+        gap: 0;
     }
 
     .header-tab {
         flex: 1;
-        padding: 8px 10px;
-        font-size: 13px;
+        padding: 0 6px;
+        font-size: 14px;
     }
 }
-

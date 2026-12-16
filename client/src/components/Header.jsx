@@ -1,3 +1,4 @@
+import Logo from './Logo';
 import './Header.css';
 
 const BASE_TABS = [
@@ -15,11 +16,11 @@ export default function Header({ tab, onTabChange, user, onLogout }) {
   return (
     <header className="header">
       <div className="header-brand">
-        <span className="header-logo" aria-hidden="true"></span>
+        <Logo size={30} />
         LeadRadar
       </div>
 
-      <nav className="header-tabs">
+      <nav className="header-tabs" aria-label="Secciones">
         {tabs.map((item) => (
           <button
             key={item.id}

@@ -1,19 +1,10 @@
-/* Estilos del mapa. Usan las variables de Mariela (global.css);
-   el segundo valor es el que se usa mientras no existan. */
+/* Mapa de calor: el mapa a la izquierda y las cifras de la provincia a la derecha, sin cajas */
 .map-layout {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 48px;
   align-items: start;
-}
-
-.map-card,
-.province-panel {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
-  padding: 16px;
-  color: var(--text, #e7ecf7);
+  margin-top: 24px;
 }
 
 /* Mapa */
@@ -24,8 +15,8 @@
 }
 
 .heatmap .province {
-  stroke: var(--bg, #0a0f1c);
-  stroke-width: 0.6;
+  stroke: var(--bg);
+  stroke-width: 0.8;
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -36,115 +27,158 @@
 
 .heatmap .province.selected {
   stroke: #fff;
-  stroke-width: 1.8;
+  stroke-width: 2;
 }
 
 .heatmap .composition-border {
   fill: none;
-  stroke: var(--line, #243050);
+  stroke: var(--line);
 }
 
 /* Leyenda */
 .map-legend {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--muted, #8a96b3);
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .map-legend-bar {
   flex: 1;
-  height: 8px;
-  border-radius: 99px;
+  max-width: 320px;
+  height: 6px;
 }
 
 /* Panel de la derecha */
+.province-panel {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
 .province-panel-head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 8px 12px;
 }
 
-.province-panel-head h3 {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--muted, #8a96b3);
-  margin: 0;
+/* Desplegable de provincias, con forma de botón y una flecha */
+.province-select {
+  margin-left: auto;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 40px 0 14px;
+  appearance: none;
+  background: var(--panel)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fbba05' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* con menos, el iPhone hace zoom al tocarlo */
+  cursor: pointer;
 }
 
-.link-button {
+.province-select:hover,
+.province-select:focus-visible {
+  border-color: var(--accent);
+}
+
+.province-select option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.province-panel-head h2 {
+  font-size: 28px;
+}
+
+.province-panel-head .link-button {
+  min-height: 44px;
   background: none;
   border: 0;
-  color: var(--accent, #f5b400);
+  font-size: 15px;
   cursor: pointer;
-  font: inherit;
-  font-size: 13px;
 }
 
 .kpis {
-  display: flex;
-  gap: 22px;
-  margin: 10px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 12px 28px;
+  margin: 16px 0 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .kpis strong {
   display: block;
-  font-size: 22px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .kpis span {
-  font-size: 12px;
-  color: var(--muted, #8a96b3);
-}
-
-.accent {
-  color: var(--accent, #f5b400);
-}
-
-.muted {
-  color: var(--muted, #8a96b3);
-  font-size: 14px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* Lista del top 5 */
 .top-list {
   list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
 .top-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line, #243050);
+  border-bottom: 1px solid var(--line);
 }
 
 .top-list li:last-child {
   border-bottom: 0;
 }
 
+/* Cada empresa del top 5 es un botón: abre su ficha debajo */
+.top-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 12px 4px;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.top-item:hover strong:first-child,
+.top-item:focus-visible strong:first-child {
+  color: var(--azure);
+}
+
 .rank {
-  width: 28px;
-  height: 28px;
+  width: 22px;
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--accent, #f5b400);
-  color: #1a1300;
-  font-weight: 700;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .top-name,
 .top-value {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+/* La etiqueta del comercial, debajo del dominio y sin estirarse */
+.top-name .owner-tag {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 .top-value {
@@ -152,18 +186,65 @@
   text-align: right;
 }
 
-.top-value strong {
-  color: var(--accent, #f5b400);
+.top-value small {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .top-list small {
-  font-size: 12px;
-  color: var(--muted, #8a96b3);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.top-list .top-value small {
+  color: var(--accent);
 }
 
 /* Móvil: el panel pasa debajo del mapa */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .map-layout {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
+
+  .province-panel {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  /* En el móvil el mapa es difícil de tocar: primero el panel con el selector y las cifras, el mapa debajo */
+  .map-layout .province-panel {
+    order: -1;
+  }
+
+  .province-select {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kpis strong {
+    font-size: 22px;
+  }
+}
+
+/* Aviso de carga encima del mapa mientras llegan los totales por provincia */
+.map-card {
+  position: relative;
+}
+
+.map-loading {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 8px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }

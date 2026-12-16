@@ -48,12 +48,13 @@ export function getCompany(domain) {
   return request(`/companies/${encodeURIComponent(domain)}`);
 }
 
-export function getProvinces() {
-  return request('/provinces');
+// Quién lleva la empresa (nombre y estado). Necesita sesión
+export function getCompanyOwner(domain) {
+  return request(`/companies/${encodeURIComponent(domain)}/owner`);
 }
 
-export function getProvinceCompanies(code) {
-  return request(`/provinces/${encodeURIComponent(code)}/companies`);
+export function getProvinces() {
+  return request('/provinces');
 }
 
 // --- Login ---
@@ -98,4 +99,16 @@ export function getSalespeople() {
 
 export function addSalesperson(name, email, password) {
   return request('/team/users', { method: 'POST', body: { name, email, password } });
+}
+
+// Listado de empresas con filtros y páginas (botón "Ver todas" del mapa).
+// Solo manda los filtros que tienen valor: el back rechaza los vacíos (sector=).
+export function getCompanyList(filters) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== '' && value !== undefined && value !== null) {
+      params.set(key, value);
+    }
+  }
+  return request(`/companies?${params}`);
 }
