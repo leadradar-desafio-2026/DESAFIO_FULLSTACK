@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonArea, SkeletonRows } from './Skeleton';
 import OwnerTag from './OwnerTag';
 
 function euros(amount) {
@@ -10,6 +11,7 @@ export default function ProvincePanel({
   totals,
   top,
   loading,
+  loadingTotals,
   error,
   onClear,
   onShowAll,
@@ -36,23 +38,37 @@ export default function ProvincePanel({
         )}
       </div>
 
-      <div className="kpis">
-        <div>
-          <strong>{summary.companies.toLocaleString('es-ES', { useGrouping: 'always' })}</strong>
-          <span>empresas objetivo</span>
+      {/* Mientras llegan los totales no enseñamos ceros: serían datos falsos */}
+      {loadingTotals ? (
+        <SkeletonArea label="Cargando cifras…">
+          <div className="kpis">
+            {['empresas objetivo', 'leads cualificados', 'valor esperado'].map((text) => (
+              <div key={text}>
+                <Skeleton width="80px" height="31px" />
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
+        </SkeletonArea>
+      ) : (
+        <div className="kpis">
+          <div>
+            <strong>{summary.companies.toLocaleString('es-ES', { useGrouping: 'always' })}</strong>
+            <span>empresas objetivo</span>
+          </div>
+          <div title="Empresas objetivo con probabilidad de compra del 50 % o más">
+            <strong>{(summary.qualified || 0).toLocaleString('es-ES', { useGrouping: 'always' })}</strong>
+            <span>leads cualificados</span>
+          </div>
+          <div>
+            <strong className="accent">{euros(summary.expectedValue)}</strong>
+            <span>valor esperado</span>
+          </div>
         </div>
-        <div title="Empresas objetivo con probabilidad de compra del 50 % o más">
-          <strong>{(summary.qualified || 0).toLocaleString('es-ES', { useGrouping: 'always' })}</strong>
-          <span>leads cualificados</span>
-        </div>
-        <div>
-          <strong className="accent">{euros(summary.expectedValue)}</strong>
-          <span>valor esperado</span>
-        </div>
-      </div>
+      )}
 
       {!province && <p className="muted">Toca una provincia para ver sus mejores empresas.</p>}
-      {province && loading && <p className="muted">Cargando...</p>}
+      {province && loading && <SkeletonRows rows={5} height="52px" label="Cargando sus mejores empresas…" />}
       {province && error && <p role="alert">{error}</p>}
       {province && !loading && !error && top.length === 0 && (
         <p className="muted">No hay empresas objetivo en esta provincia.</p>

@@ -3,6 +3,7 @@ import HeatMap from '../components/HeatMap';
 import MapLegend from '../components/MapLegend';
 import ProvincePanel from '../components/ProvincePanel';
 import CompanyList from '../components/CompanyList';
+import { Spinner } from '../components/Skeleton';
 import { getProvinces, getCompanyList } from '../services/api';
 import '../styles/map.css';
 
@@ -12,6 +13,7 @@ export default function MapPage() {
   const [selected, setSelected] = useState(null);
   const [top, setTop] = useState([]);
   const [loadingTop, setLoadingTop] = useState(false);
+  const [loadingTotals, setLoadingTotals] = useState(true);
   const [showAll, setShowAll] = useState(false);
   // Empresa del top 5 que se ha pulsado: se abre su ficha debajo, en la lista
   const [openCompany, setOpenCompany] = useState(null);
@@ -20,7 +22,8 @@ export default function MapPage() {
   useEffect(() => {
     getProvinces()
       .then(setTotals)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setLoadingTotals(false));
   }, []);
 
   // Al tocar una provincia, pide sus 5 mejores empresas. Si ya estaba elegida, la quita.
@@ -84,6 +87,12 @@ export default function MapPage() {
 
       <div className="map-layout">
         <div className="map-card">
+          {/* Sin totales el mapa sale todo del mismo color: avisamos de que aún no han llegado */}
+          {loadingTotals && (
+            <div className="map-loading">
+              <Spinner label="Cargando mapa…" showLabel />
+            </div>
+          )}
           <HeatMap totals={totals} selectedCode={selected?.code} onSelect={handleSelect} />
           <MapLegend />
         </div>
@@ -93,6 +102,7 @@ export default function MapPage() {
           totals={totals}
           top={top}
           loading={loadingTop}
+          loadingTotals={loadingTotals}
           error={error}
           onClear={clearSelection}
           onShowAll={() => {

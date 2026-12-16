@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import CompanyCard from './CompanyCard';
 import OwnerTag from './OwnerTag';
 import { getCompany, getCompanyList } from '../services/api';
+import { SkeletonRows } from './Skeleton';
 import '../styles/company-list.css';
 
 const SECTORS = {
@@ -212,7 +213,7 @@ export default function CompanyList({ province, onClose, open, onChange }) {
       </div>
 
       {error && <p role="alert">{error}</p>}
-      {loading && <p className="muted">Cargando...</p>}
+      {loading && <SkeletonRows rows={8} label="Cargando empresas…" />}
       {!loading && !error && data.items.length === 0 && (
         <p className="muted">No hay empresas con estos filtros.</p>
       )}

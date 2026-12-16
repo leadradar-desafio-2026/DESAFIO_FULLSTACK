@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
 import CompanyCard from './components/CompanyCard';
+import CompanyCardSkeleton from './components/CompanyCardSkeleton';
 import AnalyzeHome, { AnalyzeIntro } from './components/AnalyzeHome';
 import MapPage from './pages/MapPage';
 import LoginPage from './pages/LoginPage';
@@ -113,14 +114,20 @@ export default function App() {
                   ← Volver al inicio
                 </button>
               )}
-              <SearchBar onSearch={handleSearch} loading={loading} value={searched} />
-              {loading && <p className="muted">Cargando…</p>}
+              {/* Con la ficha abierta el buscador queda limpio: el nombre ya se ve en la ficha */}
+              <SearchBar
+                onSearch={handleSearch}
+                loading={loading}
+                value={company ? '' : searched}
+                placeholder={company ? 'Analizar otra empresa…' : undefined}
+              />
               {error && (
                 <p role="alert" className="search-error">
                   {error}
                 </p>
               )}
             </div>
+            {loading && <CompanyCardSkeleton />}
             {company && <CompanyCard company={company} />}
             {!company && !loading && (
               <AnalyzeHome onAnalyze={handleSearch} onGoMap={() => setTab('mapa')} />

@@ -17,7 +17,7 @@
     display: flex;
     gap: 6px;
     padding: 5px;
-    background: #ffffff;
+    background: var(--bg-deep);
     border: 2px solid transparent;
     border-radius: var(--radius);
 }
@@ -33,13 +33,13 @@
     padding: 0 14px;
     background: transparent;
     border: 0;
-    color: var(--bg);
+    color: var(--text);
     font-size: 18px;
     outline: none;
 }
 
 .search-input::placeholder {
-    color: #5c7787;
+    color: var(--muted);
 }
 
 .search-button {

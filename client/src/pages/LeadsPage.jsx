@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { leadsToCsv, downloadCsv } from '../utils/exportCsv';
 import { getMyLeads, updateLead, deleteLead } from '../services/api';
 import NoteDialog from '../components/NoteDialog';
+import { SkeletonRows } from '../components/Skeleton';
 import '../styles/leads.css';
 
 const STATUSES = [
@@ -130,7 +131,7 @@ export default function LeadsPage() {
       {error && <p role="alert" className="search-error">{error}</p>}
 
       {loading ? (
-        <p className="muted">Cargando...</p>
+        <SkeletonRows rows={6} height="56px" label="Cargando tus leads…" />
       ) : leads.length === 0 ? (
         <p className="leads-empty">
           Todavía no has guardado empresas. Búscalas en Analizar.
