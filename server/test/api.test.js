@@ -5,10 +5,11 @@ import request from './helpers/request.js';
 import app from '../app.js';
 
 describe('GET /api/health', () => {
-  it('responde 200 con status ok', async () => {
+  it('responde 200 con status ok y el origen de los datos', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok' });
+    expect(res.body.status).toBe('ok');
+    expect(['api', 'mock', 'sin cargar']).toContain(res.body.data);
   });
 });
 
