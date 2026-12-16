@@ -29,6 +29,16 @@ export default function App() {
       .finally(() => setCheckingSession(false));
   }, []);
 
+  // Botón "atrás" del navegador: si hay una ficha abierta, la cierra y vuelve al inicio
+  useEffect(() => {
+    function handleBack() {
+      setCompany(null);
+      setError('');
+    }
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
+  }, []);
+
   async function handleLogout() {
     try {
       await logout();
@@ -49,6 +59,13 @@ export default function App() {
     setSearched(domain);
     try {
       setCompany(await getCompany(domain));
+      // Apuntamos la ficha en el historial: así "atrás" vuelve al inicio en vez de salir de la web.
+      // Si ya había una ficha abierta, la sustituimos para no acumular pasos.
+      if (window.history.state?.ficha) {
+        window.history.replaceState({ ficha: true }, '');
+      } else {
+        window.history.pushState({ ficha: true }, '');
+      }
     } catch (err) {
       // El 404 del back es seco: aquí lo explicamos con palabras de comercial
       setError(
@@ -62,8 +79,21 @@ export default function App() {
   }
 
   function backToHome() {
-    setCompany(null);
-    setError('');
+    // Si la ficha está en el historial, "atrás" la cierra (lo hace handleBack); si no, la cerramos aquí
+    if (window.history.state?.ficha) {
+      window.history.back();
+    } else {
+      setCompany(null);
+      setError('');
+    }
+  }
+
+  // Pulsar "Analizar" estando ya en Analizar te devuelve al inicio
+  function handleTabChange(next) {
+    if (next === 'analizar' && tab === 'analizar') {
+      backToHome();
+    }
+    setTab(next);
   }
 
   if (checkingSession) return <p>Cargando...</p>;
@@ -71,7 +101,7 @@ export default function App() {
 
   return (
     <>
-      <Header tab={tab} onTabChange={setTab} user={user} onLogout={handleLogout} />
+      <Header tab={tab} onTabChange={handleTabChange} user={user} onLogout={handleLogout} />
       <main>
         {tab === 'analizar' && (
           <>
