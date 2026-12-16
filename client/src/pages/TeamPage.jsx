@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getTeamLeads, getSalespeople } from '../services/api';
 import AddSalespersonForm from '../components/AddSalespersonForm';
+import NoteDialog from '../components/NoteDialog';
 import { leadsToCsv, downloadCsv } from '../utils/exportCsv';
 import '../styles/team.css';
 
@@ -29,6 +30,8 @@ export default function TeamPage() {
   const [statusFilter, setStatusFilter] = useState('todos');
   // false = leads del equipo (con filtros); true = estadísticas de cada comercial
   const [showStats, setShowStats] = useState(false);
+  // Lead cuya nota se está leyendo en la ventanita (null = cerrada)
+  const [noteLead, setNoteLead] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -252,7 +255,18 @@ export default function TeamPage() {
                             {euros(lead.company?.expected_value_eur)}
                           </td>
                           <td data-label="Nota" className="team-note">
-                            {lead.note || '—'}
+                            {lead.note ? (
+                              <button
+                                type="button"
+                                className="team-note-btn"
+                                title="Ver la nota entera"
+                                onClick={() => setNoteLead(lead)}
+                              >
+                                {lead.note}
+                              </button>
+                            ) : (
+                              '—'
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -270,6 +284,15 @@ export default function TeamPage() {
             <AddSalespersonForm onAdded={handleAdded} />
           </aside>
         </div>
+      )}
+
+      {noteLead && (
+        <NoteDialog
+          title={noteLead.company?.name || noteLead.domain}
+          subtitle={`${noteLead.user?.name || 'Sin comercial'} · ${STATUS_LABEL[noteLead.status] || noteLead.status}`}
+          note={noteLead.note}
+          onClose={() => setNoteLead(null)}
+        />
       )}
     </section>
   );

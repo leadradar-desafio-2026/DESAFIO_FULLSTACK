@@ -168,6 +168,24 @@
   min-height: 40px;
 }
 
+/* Botón para abrir la nota entera en la ventanita */
+.lead-note-open {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--azure);
+  cursor: pointer;
+}
+
+.lead-note-open:hover {
+  border-color: var(--azure);
+}
+
 .lead-remove {
   width: 40px;
   height: 40px;
