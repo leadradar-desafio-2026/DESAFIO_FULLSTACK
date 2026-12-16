@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { login } from '../services/api';
-import Logo from '../components/Logo';
+import LoginAnimation from '../components/LoginAnimation';
 import '../styles/login.css';
 
 export default function LoginPage({ onLogin }) {
@@ -27,8 +27,7 @@ export default function LoginPage({ onLogin }) {
   return (
     <main className="login-screen">
       <div className="login-brand">
-        <Logo size={200} />
-        <span className="login-brand-name">LeadRadar</span>
+        <LoginAnimation />
       </div>
 
       <section className="login-card">

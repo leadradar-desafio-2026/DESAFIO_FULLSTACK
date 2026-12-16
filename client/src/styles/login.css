@@ -17,12 +17,6 @@ main.login-screen {
   background: #003952;
 }
 
-.login-brand-name {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
 .login-card {
   width: 100%;
   max-width: 420px;
@@ -95,13 +89,12 @@ main.login-screen {
   }
 
   .login-brand {
-    flex-direction: row;
-    padding: 24px;
+    padding: 20px 24px 8px;
   }
 
-  .login-brand svg {
-    width: 56px;
-    height: 56px;
+  /* En el móvil el logo animado va arriba, más pequeño */
+  .login-brand .login-anim {
+    width: 190px;
   }
 
   .login-card {
