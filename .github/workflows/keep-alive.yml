@@ -1,0 +1,32 @@
+# Mantiene despiertos el back (Render) y la API de Data.
+# En el plan gratis de Render, un servicio se duerme tras 15 min sin peticiones
+# y la siguiente tarda unos 50 s en responder.
+# GitHub solo ejecuta los workflows programados que están en la rama por defecto (develop).
+name: Mantener el back despierto
+
+on:
+  schedule:
+    # Cada 10 min, de 6:00 a 22:59 UTC (de 7:00 a 23:59 en España en invierno).
+    # Por la noche no, para no gastar las 750 h gratis al mes de Render.
+    - cron: '*/10 6-22 * * *'
+  # Botón "Run workflow" para lanzarlo a mano
+  workflow_dispatch:
+
+# Solo hace peticiones a webs públicas: no necesita ningún permiso
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping a /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Despertar el back y la API de Data
+        run: |
+          for url in \
+            https://leadradar-api-s0z3.onrender.com/api/health \
+            https://leadradar-api-98c6.onrender.com/v1/health; do
+            curl -s -o /dev/null --max-time 90 --retry 2 \
+              -w "$url -> %{http_code} en %{time_total}s\n" "$url" \
+              || echo "$url no ha respondido"
+          done

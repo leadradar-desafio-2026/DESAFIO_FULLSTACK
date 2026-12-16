@@ -14,15 +14,18 @@ export async function getLeadsByUser(userId, { limit, offset }) {
   return rows;
 }
 
-// Devuelve null si ese comercial ya tenía guardada la empresa
+// Cada empresa la lleva un solo comercial: solo se guarda si nadie la tiene.
+// Devuelve null si ya la tenía alguien (él mismo u otro comercial).
 export async function createLead(userId, domain, note) {
   try {
     const { rows } = await pool.query(
-      `INSERT INTO leads (user_id, domain, note) VALUES ($1, $2, $3)
+      `INSERT INTO leads (user_id, domain, note)
+       SELECT $1::integer, $2::text, $3::text
+       WHERE NOT EXISTS (SELECT 1 FROM leads WHERE domain = $2::text)
        RETURNING id, domain, status, note, created_at, updated_at`,
       [userId, domain, note],
     );
-    return rows[0];
+    return rows[0] ?? null;
   } catch (error) {
     // 23505 = PostgreSQL dice que ya existe (UNIQUE de user_id + domain)
     if (error.code === '23505') return null;
@@ -40,6 +43,35 @@ export async function updateLead(userId, leadId, { status, note }) {
     [leadId, userId, status ?? null, note ?? null],
   );
   return rows[0] ?? null;
+}
+
+// Quién lleva cada empresa: nombre y estado, nunca la nota (es privada del comercial).
+// Si de antes hay dos comerciales con la misma empresa, cuenta el primero que la guardó.
+export async function getOwners(domains) {
+  const owners = new Map();
+  if (domains.length === 0) return owners;
+  // $1, $2, $3... uno por dominio (siempre como parámetros, nunca pegados al SQL)
+  const placeholders = domains.map((_, i) => '$' + (i + 1)).join(', ');
+  const { rows } = await pool.query(
+    `SELECT l.domain, l.status, u.id AS user_id, u.name AS user_name
+     FROM leads l
+     JOIN users u ON u.id = l.user_id
+     WHERE l.domain IN (${placeholders})
+     ORDER BY l.created_at, l.id`,
+    domains,
+  );
+  for (const row of rows) {
+    if (!owners.has(row.domain)) {
+      owners.set(row.domain, { userId: row.user_id, name: row.user_name, status: row.status });
+    }
+  }
+  return owners;
+}
+
+// Lo que ve un comercial de quién lleva una empresa (sin ids ni notas)
+export function ownerView(owner, userId) {
+  if (!owner) return null;
+  return { name: owner.name, status: owner.status, mine: owner.userId === userId };
 }
 
 export async function deleteLead(userId, leadId) {

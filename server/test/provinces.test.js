@@ -3,13 +3,13 @@ import { describe, it, expect } from 'vitest';
 import { groupByProvince, getTopCompanies } from '../services/provinces.service.js';
 
 // Empresas de prueba: solo los campos que usan las funciones
-function company(domain, province, value, isTarget = true) {
+function company(domain, province, value, isTarget = true, probability = 0.5) {
   return {
     domain,
     name: domain,
     province_code: province,
     is_target: isTarget,
-    purchase_probability: 0.5,
+    purchase_probability: probability,
     recommended_plan: 'plan_1_business',
     expected_value_eur: value,
   };
@@ -23,9 +23,19 @@ describe('groupByProvince', () => {
       company('c.es', '28', 300),
     ]);
     expect(totals).toEqual({
-      46: { companies: 2, expectedValue: 1500 },
-      28: { companies: 1, expectedValue: 300 },
+      46: { companies: 2, qualified: 2, expectedValue: 1500 },
+      28: { companies: 1, qualified: 1, expectedValue: 300 },
     });
+  });
+
+  it('cualificadas: solo las de probabilidad 0,5 o más', () => {
+    const totals = groupByProvince([
+      company('justo.es', '46', 100, true, 0.5),
+      company('alta.es', '46', 100, true, 0.9),
+      company('baja.es', '46', 100, true, 0.49),
+      company('no-objetivo.es', '46', 100, false, 0.9),
+    ]);
+    expect(totals['46']).toMatchObject({ companies: 3, qualified: 2 });
   });
 
   it('no cuenta las empresas que no son objetivo', () => {

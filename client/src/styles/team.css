@@ -1,161 +1,395 @@
+/* Equipo: botón para cambiar entre los leads y las estadísticas; a la derecha, añadir comercial */
 .team-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 
-.team-page h2 {
-  margin: 0;
-}
-
-.team-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.team-rep-card {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
-  padding: 16px;
-  color: var(--text, #e7ecf7);
-}
-
-.team-rep-card h3 {
-  margin: 0 0 10px;
-  font-size: 15px;
-}
-
-.team-rep-kpis {
+.team-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 13px;
-  color: var(--muted, #8a96b3);
+  align-items: center;
+  gap: 12px 24px;
 }
 
-.team-rep-kpis strong {
-  display: block;
-  font-size: 18px;
-  color: var(--text, #e7ecf7);
+.team-toggle {
+  min-width: 230px;
+  border-color: var(--azure);
+  color: var(--azure);
 }
 
-.team-rep-kpis .accent {
-  color: var(--accent, #f5b400);
+.team-toggle:hover {
+  background: rgba(0, 159, 227, 0.1);
 }
 
+.team-summary {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.team-summary strong {
+  font-weight: 600;
+}
+
+.team-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 48px;
+  align-items: start;
+}
+
+.team-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.team-main > .eyebrow {
+  font-weight: 500;
+}
+
+/* Filtros */
 .team-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+}
+
+/* Descargar CSV: a la derecha de los filtros */
+.team-download {
+  margin-left: auto;
 }
 
 .team-select {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line, #243050);
-  background: var(--panel, #111829);
-  color: var(--text, #e7ecf7);
-  font: inherit;
-  font-size: 13px;
+  min-height: 44px;
+  min-width: 220px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 15px;
 }
 
+.team-select:focus {
+  outline: none;
+  border-color: var(--azure);
+}
+
+/* Tablas: solo líneas entre filas */
 .team-table-wrap {
   overflow-x: auto;
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
 }
 
 .team-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
-  color: var(--text, #e7ecf7);
 }
 
 .team-table th,
 .team-table td {
-  padding: 12px 14px;
+  padding: 12px 14px 12px 0;
   text-align: left;
-  border-bottom: 1px solid var(--line, #243050);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
 }
 
 .team-table th {
   font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--muted, #8a96b3);
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.team-table tr:last-child td {
-  border-bottom: 0;
-}
-
-.team-status {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 99px;
-  font-size: 12px;
-  border: 1px solid var(--line, #243050);
-  text-transform: capitalize;
-}
-/* Formulario "Añadir comercial" */
-.team-add {
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
-  padding: 16px;
-}
-
-.team-add h3 {
-  margin: 0 0 12px;
-  font-size: 15px;
-}
-
-.team-add-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.team-add-fields label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1 1 180px;
+.team-table td small {
+  display: block;
   font-size: 13px;
-  color: var(--muted, #8a96b3);
+  color: var(--muted);
 }
 
-.team-add-fields input {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line, #243050);
-  background: var(--panel2, #18213a);
-  color: var(--text, #e7ecf7);
-  font: inherit;
-}
-
-.team-add-btn {
-  padding: 9px 18px;
-  border: none;
-  border-radius: 8px;
-  background: var(--accent, #f5b400);
-  color: #111;
+.team-table .accent {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.team-table:not(.team-table--stats) td:nth-child(2),
+.team-table--stats td:first-child {
+  white-space: nowrap;
+}
+
+.team-note {
+  max-width: 240px;
+  color: var(--muted);
+}
+
+/* La nota se corta a 2 líneas; al pulsarla se abre entera en la ventanita */
+.team-note-btn {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.team-add-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+.team-note-btn:hover {
+  color: var(--azure);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Estado: punto y texto del color del estado */
+.team-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--st-pendiente);
+}
+
+.team-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.team-status--llamado {
+  color: var(--st-llamado);
+}
+
+.team-status--interesado {
+  color: var(--st-interesado);
+}
+
+.team-status--descartado {
+  color: var(--st-descartado);
+}
+
+.team-count {
+  font-size: 14px;
+}
+
+/* Estadísticas: fila de totales */
+.team-totals {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: start;
+  gap: 12px 36px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.team-totals dt {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.team-totals dd {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.team-totals--llamado dd {
+  color: var(--st-llamado);
+}
+
+.team-totals--interesado dd {
+  color: var(--st-interesado);
+}
+
+.team-totals--descartado dd {
+  color: var(--st-descartado);
+}
+
+.team-table--stats td:nth-child(n + 3):not(:last-child),
+.team-table--stats th:nth-child(n + 3):not(:last-child) {
+  text-align: right;
+  padding-right: 20px;
+}
+
+/* Barra con el reparto de estados de cada comercial */
+.team-bar {
+  display: flex;
+  width: 160px;
+  height: 8px;
+  background: var(--panel);
+}
+
+.team-bar span {
+  display: block;
+  height: 100%;
+}
+
+.team-bar--pendiente {
+  background: var(--st-pendiente);
+}
+
+.team-bar--llamado {
+  background: var(--st-llamado);
+}
+
+.team-bar--interesado {
+  background: var(--st-interesado);
+}
+
+.team-bar--descartado {
+  background: var(--st-descartado);
+}
+
+/* Formulario "Añadir comercial" (columna de la derecha) */
+.team-side {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
+.team-add h2 {
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.team-add-fields {
+  display: grid;
+  gap: 16px;
+}
+
+.team-add-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Campos solo con la línea de abajo, como en el login */
+.team-add-fields input {
+  min-height: 42px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.team-add-fields input:focus {
+  outline: none;
+  border-bottom-color: var(--azure);
+}
+
+.team-add-btn {
+  margin-top: 4px;
+  width: 100%;
 }
 
 .team-add-ok {
-  margin: 10px 0 0;
-  color: var(--ok, #22c55e);
+  margin-top: 10px;
+  color: var(--ok);
   font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+  .team-totals {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+
+@media (max-width: 960px) {
+  .team-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .team-side {
+    padding-left: 0;
+    padding-top: 24px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Móvil: cada fila de la tabla pasa a ser un bloque con etiquetas */
+@media (max-width: 760px) {
+  .team-summary {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .team-toggle {
+    width: 100%;
+  }
+
+  .team-select,
+  .team-download {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .team-totals {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .team-totals dd {
+    font-size: 24px;
+  }
+
+  .team-totals dt {
+    font-size: 11px;
+  }
+
+  /* El valor total, en su propia fila para que no se parta */
+  .team-totals > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .team-table thead {
+    display: none;
+  }
+
+  .team-table tr {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .team-table td,
+  .team-table--stats td:nth-child(n + 3):not(:last-child) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .team-table td:first-child {
+    display: block;
+    margin-bottom: 4px;
+    text-align: left;
+  }
+
+  .team-table td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    color: var(--muted);
+    text-align: left;
+  }
+
+  .team-note {
+    max-width: none;
+  }
 }

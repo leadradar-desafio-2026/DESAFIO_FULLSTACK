@@ -1,14 +1,31 @@
+/* Estilo LeadRadar: colores y letra de la marca Hornetsecurity.
+   Casi sin cajas: el contenido se separa con líneas finas. */
 :root {
-    --bg: #0a0f1c;
-    --panel: #111829;
-    --panel2: #18213a;
-    --line: #243050;
-    --text: #e7ecf7;
-    --muted: #8a96b3;
-    --accent: #f5b400;
-    --ok: #22c55e;
-    --bad: #ef4444;
-    --radius: 14px;
+    --bg: #092231;          /* azul noche */
+    --bg-deep: #04121c;
+    --panel: #0c2c40;       /* filas y campos */
+    --panel2: #0f3347;
+    --line: #1e4a63;
+    --text: #ffffff;
+    --muted: #a9c1d0;
+    --accent: #fbba05;      /* amarillo: solo el botón principal y el valor esperado */
+    --azure: #009fe3;       /* azul Hornet: enlaces y botones secundarios */
+    --ok: #14cc9e;
+    --bad: #f07a33;
+    --danger: #ff9b8a;      /* texto de error legible sobre el fondo */
+    --radius: 5px;
+    --font: 'Bai Jamjuree', system-ui, sans-serif;
+
+    /* Colores de los estados de un lead */
+    --st-pendiente: var(--muted);
+    --st-llamado: var(--azure);
+    --st-interesado: var(--ok);
+    --st-descartado: var(--bad);
+}
+
+/* Reserva el hueco de la barra de scroll: así la cabecera no se mueve al cambiar de pestaña */
+html {
+    scrollbar-gutter: stable;
 }
 
 * {
@@ -20,25 +37,144 @@
 body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: system-ui, sans-serif;
+    font-family: var(--font);
     font-size: 16px;
     line-height: 1.5;
 }
 
 button,
-input {
+input,
+select,
+textarea {
     color: inherit;
     font: inherit;
 }
 
+/* Títulos como en la web de Hornetsecurity: mayúsculas y peso medio */
+h1,
+h2 {
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+}
+
+a,
+.link-button {
+    color: var(--azure);
+}
+
+:focus-visible {
+    outline: 2px solid var(--azure);
+    outline-offset: 2px;
+}
+
 main {
-    max-width: 1100px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 24px 24px 40px;
+    padding: 24px 48px 48px;
+}
+
+/* Título grande de cada sección (Mapa de calor, Mis leads, Equipo) */
+.page-title {
+    font-size: 44px;
+}
+
+.page-lead {
+    margin-top: 6px;
+    font-size: 16px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.accent {
+    color: var(--accent);
+}
+
+/* Mientras se comprueba la sesión al abrir la web */
+.app-loading {
+    padding: 48px;
+    text-align: center;
+}
+
+/* Botón con aspecto de enlace */
+.link-button {
+    background: none;
+    border: 0;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Etiqueta pequeña en mayúsculas (cabeceras de tabla, títulos de bloque) */
+.eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Botones comunes */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+    border-color: var(--azure);
+}
+
+.btn--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.btn--primary:hover:not(:disabled) {
+    border-color: #ffd04d;
+    background: #ffd04d;
+}
+
+/* Texto oscuro sobre el azul: el blanco no llega al contraste mínimo */
+.btn--azure {
+    background: var(--azure);
+    border-color: var(--azure);
+    color: var(--bg);
+    text-transform: uppercase;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 @media (max-width: 760px) {
     main {
         padding: 16px 16px 32px;
+    }
+}
+
+@media (max-width: 760px) {
+    .page-title {
+        font-size: 30px;
     }
 }

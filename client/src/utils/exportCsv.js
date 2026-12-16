@@ -3,6 +3,14 @@
 
 const SEPARATOR = ';';
 
+// El estado como se ve en la app ("Llamado"), no como se guarda ("llamado")
+const STATUS_LABEL = {
+  pendiente: 'Pendiente',
+  llamado: 'Llamado',
+  interesado: 'Interesado',
+  descartado: 'Descartado',
+};
+
 // Si una celda empieza por uno de estos, Excel la ejecutaría como fórmula
 const DANGEROUS_START = /^[=+\-@\t\r]/;
 
@@ -14,8 +22,10 @@ function cell(value) {
   return text;
 }
 
-export function leadsToCsv(leads) {
+// withSalesperson: añade al principio la columna "Comercial" (CSV del equipo, para la jefa)
+export function leadsToCsv(leads, { withSalesperson = false } = {}) {
   const header = [
+    ...(withSalesperson ? ['Comercial'] : []),
     'Empresa',
     'Dominio',
     'Estado',
@@ -25,9 +35,10 @@ export function leadsToCsv(leads) {
   ];
 
   const rows = leads.map((lead) => [
+    ...(withSalesperson ? [lead.user?.name ?? ''] : []),
     lead.company?.name ?? lead.domain,
     lead.domain,
-    lead.status,
+    STATUS_LABEL[lead.status] ?? lead.status,
     lead.note,
     Math.round((lead.company?.purchase_probability ?? 0) * 100),
     lead.company?.expected_value_eur ?? 0,

@@ -1,0 +1,236 @@
+/* Pantalla Analizar: título y buscador en el centro, cifras en una línea y las 5 mejores abajo */
+.home-intro {
+  margin: 56px auto 28px;
+  max-width: 720px;
+  text-align: center;
+}
+
+.home-intro h1 {
+  font-size: 56px;
+  margin-bottom: 12px;
+}
+
+.home-intro p {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* Buscador centrado. Con una ficha abierta: "Volver" a la izquierda y el buscador en medio */
+.analyze-top {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.analyze-top--ficha {
+  max-width: none;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 420px) 1fr;
+  align-items: center;
+  gap: 0 16px;
+  margin: 8px 0 20px;
+}
+
+.analyze-top--ficha .back-home {
+  justify-self: start;
+}
+
+.analyze-top--ficha .search {
+  grid-column: 2;
+  margin-bottom: 0;
+}
+
+/* En la ficha el buscador es secundario: más bajo y compacto que el de la pantalla de inicio */
+.analyze-top--ficha .search-input {
+  min-height: 40px;
+  font-size: 16px;
+}
+
+.analyze-top--ficha .search-button {
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.analyze-top--ficha .search-error,
+.analyze-top--ficha .muted {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.home {
+  display: grid;
+  gap: 16px;
+}
+
+.home-kpis,
+.home-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 28px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.home-kpis strong {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.home-kpis .accent {
+  color: var(--accent);
+}
+
+.home-kpis .link-button,
+.home-examples .link-button {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.home-examples {
+  gap: 0 18px;
+  font-size: 15px;
+}
+
+.home-examples small {
+  color: var(--muted);
+}
+
+/* Las 5 mejores: columnas separadas por líneas finas, sin cajas */
+.home-best-wrap {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.home-best-wrap h2 {
+  margin-bottom: 16px;
+}
+
+.home-best {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.home-best li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 20px;
+  border-left: 1px solid var(--line);
+}
+
+.home-best li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.home-best button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-best-prob {
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.home-best-name,
+.home-best small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-best-name {
+  font-weight: 600;
+}
+
+.home-best button:hover .home-best-name {
+  color: var(--azure);
+}
+
+.home-best small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.home-best-value {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.back-home {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .home-best {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px 0;
+  }
+
+  .home-best li:nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-intro {
+    margin: 16px auto;
+  }
+
+  .home-intro h1 {
+    font-size: 34px;
+  }
+
+  .home-intro p {
+    font-size: 15px;
+  }
+
+  /* En el móvil "Volver" va encima del buscador */
+  .analyze-top--ficha {
+    grid-template-columns: 1fr;
+  }
+
+  .analyze-top--ficha .search {
+    grid-column: 1;
+  }
+
+  .home-best {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .home-best li,
+  .home-best li:nth-child(3n + 1) {
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .home-best-prob {
+    font-size: 24px;
+  }
+}

@@ -1,6 +1,6 @@
-/* El color de la ficha depende de si la empresa es objetivo o no */
+/* Ficha de empresa: contenido a la izquierda, comercial y datos a la derecha. Sin cajas, solo líneas. */
 .company-card--target {
-    --status: var(--accent);
+    --status: var(--ok);
 }
 
 .company-card--not-target {
@@ -8,111 +8,111 @@
 }
 
 .company-card {
-    padding: 16px;
-    background-color: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
 }
 
-/* Arriba: círculo + nombre */
+.company-main {
+    display: grid;
+    gap: 32px;
+    align-content: start;
+}
+
+/* Cabecera: etiqueta, dominio y nombre grande */
 .company-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-}
-
-.company-gauge {
-    width: 100px;
-    height: 100px;
-    flex-shrink: 0;
     display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: conic-gradient(var(--status) var(--percent), var(--panel2) 0);
+    justify-items: start;
+    gap: 6px;
 }
 
-.company-gauge-inner {
-    width: 80px;
-    height: 80px;
-    display: grid;
-    place-content: center;
-    text-align: center;
-    border-radius: 50%;
-    background-color: var(--panel);
-}
-
-.company-gauge-value {
-    font-size: 24px;
-    line-height: 1;
-}
-
-.company-gauge-label {
+.company-badge {
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: var(--status);
+    color: var(--bg);
     font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.company-domain {
+    margin-top: 6px;
     color: var(--muted);
 }
 
 .company-name {
-    font-size: 20px;
+    font-size: 44px;
+    overflow-wrap: anywhere;
 }
 
 .company-meta {
-    font-size: 14px;
     color: var(--muted);
 }
 
-.company-badge {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 4px 8px;
-    font-size: 12px;
-    color: var(--status);
-    border: 1px solid var(--status);
-    border-radius: 999px;
-    background-color: color-mix(in srgb, var(--status) 12%, transparent);
-}
-
-/* En medio: las 4 cajitas */
-.company-facts {
+/* Las tres cifras en línea, separadas por rayas verticales */
+.company-kpis {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
-.company-fact {
-    padding: 8px 12px;
-    background-color: var(--panel2);
-    border-radius: 8px;
+.company-kpis > div {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 0 24px;
+    border-left: 1px solid var(--line);
 }
 
-.company-fact-label {
-    font-size: 12px;
-    color: var(--muted);
+.company-kpis > div:first-child {
+    padding-left: 0;
+    border-left: 0;
 }
 
-.company-fact-value {
-    font-weight: 600;
+.company-kpi-value {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.1;
 }
 
-.company-fact-value--accent {
+.company-kpi-value--accent {
     color: var(--accent);
 }
 
-/* Abajo: "Por qué" y "Cómo venderle" */
+.company-kpi-plan {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.company-bar {
+    height: 4px;
+    max-width: 200px;
+    background: var(--line);
+}
+
+.company-bar span {
+    display: block;
+    height: 100%;
+    background: var(--status);
+}
+
+/* "Por qué" y "Cómo venderle" */
 .company-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 40px;
 }
 
-.company-section-title {
-    margin-bottom: 8px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--muted);
+.company-details .eyebrow {
+    margin-bottom: 10px;
+    font-weight: 500;
 }
 
 .company-reasons {
@@ -121,8 +121,7 @@
 
 .company-reasons li {
     position: relative;
-    padding: 8px 0 8px 24px;
-    font-size: 14px;
+    padding: 10px 0 10px 20px;
     border-bottom: 1px solid var(--line);
 }
 
@@ -133,70 +132,131 @@
 .company-reasons li::before {
     content: '';
     position: absolute;
-    left: 8px;
-    top: 16px;
-    width: 6px;
-    height: 6px;
+    left: 2px;
+    top: 19px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background-color: var(--status);
 }
 
 .sales-tip {
-    padding: 16px;
-    border: 1px solid var(--accent);
-    border-radius: 12px;
-    background-color: color-mix(in srgb, var(--accent) 8%, var(--panel));
+    padding-left: 20px;
+    border-left: 3px solid var(--accent);
 }
 
-.sales-tip .company-section-title {
-    color: var(--accent);
+.sales-tip p {
+    font-size: 18px;
+    line-height: 1.55;
+}
+
+/* Columna de la derecha */
+.company-aside {
+    display: grid;
+    align-content: start;
+    gap: 28px;
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+}
+
+.company-aside .eyebrow {
+    font-weight: 500;
+}
+
+.company-actions {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+
+.company-actions .owner-tag {
+    font-size: 16px;
+}
+
+.save-lead-btn {
+    width: 100%;
+    min-height: 50px;
+}
+
+/* Guardada o ya la lleva alguien: el botón queda apagado, sin amarillo */
+.save-lead-btn--saved,
+.save-lead-btn--taken,
+.save-lead-btn--saved:disabled,
+.save-lead-btn--taken:disabled {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+    opacity: 1;
+    cursor: default;
+}
+
+.save-lead-error {
+    color: var(--danger);
+    font-size: 14px;
+}
+
+.company-facts {
+    display: grid;
+    margin-top: -16px;
+}
+
+.company-fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.company-fact dt {
+    color: var(--muted);
+}
+
+.company-fact dd {
+    font-weight: 600;
+    text-align: right;
+}
+
+@media (max-width: 960px) {
+    .company-card {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .company-aside {
+        padding-left: 0;
+        border-left: 0;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+    }
 }
 
 @media (max-width: 760px) {
-    .company-facts {
-        grid-template-columns: repeat(2, 1fr);
+    .company-card {
+        padding-top: 20px;
+    }
+
+    .company-name {
+        font-size: 30px;
+    }
+
+    .company-kpis {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 0;
+    }
+
+    .company-kpis > div:nth-child(3) {
+        grid-column: 1 / -1;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .company-kpi-value {
+        font-size: 30px;
     }
 
     .company-details {
         grid-template-columns: 1fr;
+        gap: 28px;
     }
-}
-
-.company-actions {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line, #243050);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.save-lead-btn {
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--accent, #f5b400);
-  color: #1a1300;
-  font: inherit;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.save-lead-btn:disabled {
-  cursor: default;
-}
-
-.save-lead-btn--saved,
-.save-lead-btn--duplicate {
-  background: rgba(245, 180, 0, 0.14);
-  color: var(--accent, #f5b400);
-  border: 1px solid rgba(245, 180, 0, 0.4);
-}
-
-.save-lead-error {
-  margin: 0;
-  color: #fca5a5;
-  font-size: 13px;
 }

@@ -5,37 +5,38 @@ import request from './helpers/request.js';
 import app from '../app.js';
 
 describe('GET /api/health', () => {
-  it('responde 200 con status ok', async () => {
+  it('responde 200 con status ok y el origen de los datos', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok' });
+    expect(res.body.status).toBe('ok');
+    expect(['api', 'mock', 'sin cargar']).toContain(res.body.data);
   });
 });
 
 describe('GET /api/companies/:domain', () => {
   it('empresa objetivo → 200 con la ficha completa', async () => {
-    const res = await request(app).get('/api/companies/talleres-norte.es');
+    const res = await request(app).get('/api/companies/gestoria-benesol.example');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      domain: 'talleres-norte.es',
-      name: 'Talleres Norte S.L.',
+      domain: 'gestoria-benesol.example',
+      name: 'Gestoría Benesol S.A.',
       is_target: true,
-      purchase_probability: 0.78,
-      recommended_plan: 'plan_2_enterprise',
-      expected_value_eur: 11367,
+      purchase_probability: 0.71,
+      recommended_plan: 'plan_3_enterprise_backup',
+      expected_value_eur: 15847,
     });
     expect(res.body.top_reasons.length).toBeGreaterThan(0);
     expect(res.body.sales_tip).toBeTruthy();
   });
 
   it('limpia mayúsculas y www. antes de buscar', async () => {
-    const res = await request(app).get('/api/companies/WWW.Talleres-Norte.ES');
+    const res = await request(app).get('/api/companies/WWW.Gestoria-Benesol.EXAMPLE');
     expect(res.status).toBe(200);
-    expect(res.body.domain).toBe('talleres-norte.es');
+    expect(res.body.domain).toBe('gestoria-benesol.example');
   });
 
   it('empresa no objetivo → 200 sin plan', async () => {
-    const res = await request(app).get('/api/companies/papeleria-sol.es');
+    const res = await request(app).get('/api/companies/academia-dobedra.example');
     expect(res.status).toBe(200);
     expect(res.body.is_target).toBe(false);
     expect(res.body.recommended_plan).toBeNull();
@@ -65,6 +66,8 @@ describe('GET /api/provinces', () => {
     for (const totals of Object.values(res.body)) {
       expect(totals.companies).toBeGreaterThan(0);
       expect(typeof totals.expectedValue).toBe('number');
+      expect(totals.qualified).toBeGreaterThanOrEqual(0);
+      expect(totals.qualified).toBeLessThanOrEqual(totals.companies);
     }
   });
 
@@ -89,7 +92,7 @@ describe('GET /api/provinces/:code/companies', () => {
 
   it('no incluye empresas no objetivo', async () => {
     const res = await request(app).get('/api/provinces/29/companies');
-    expect(res.body.map((company) => company.domain)).not.toContain('papeleria-sol.es'); // Málaga
+    expect(res.body.map((company) => company.domain)).not.toContain('academia-dobedra.example'); // Málaga
   });
 
   // "99" tiene el formato correcto pero no es ninguna provincia: no depende de los datos de Data

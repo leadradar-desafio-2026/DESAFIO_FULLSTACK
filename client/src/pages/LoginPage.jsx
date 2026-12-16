@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { login } from '../services/api';
+import LoginAnimation from '../components/LoginAnimation';
 import '../styles/login.css';
 
 export default function LoginPage({ onLogin }) {
@@ -25,12 +26,12 @@ export default function LoginPage({ onLogin }) {
 
   return (
     <main className="login-screen">
+      <div className="login-brand">
+        <LoginAnimation />
+      </div>
+
       <section className="login-card">
-        <div className="login-brand">
-          <span className="login-logo" aria-hidden="true">LR</span>
-          <h1>LeadRadar</h1>
-        </div>
-        <p className="login-subtitle">Inicia sesión con tu cuenta comercial de Hornetsecurity.</p>
+        <h1>Inicio de sesión</h1>
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-field">
@@ -59,7 +60,7 @@ export default function LoginPage({ onLogin }) {
             />
           </div>
 
-          <button type="submit" className="login-submit" disabled={loading}>
+          <button type="submit" className="btn btn--azure login-submit" disabled={loading}>
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
         </form>

@@ -1,0 +1,41 @@
+/* Quién lleva la empresa: un punto y el texto, del color del estado del lead */
+.owner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.owner-tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Libre: círculo vacío */
+.owner-tag--free::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+
+.owner-tag--pendiente {
+  color: var(--st-pendiente);
+}
+
+.owner-tag--llamado {
+  color: var(--st-llamado);
+}
+
+.owner-tag--interesado {
+  color: var(--st-interesado);
+}
+
+.owner-tag--descartado {
+  color: var(--st-descartado);
+}
