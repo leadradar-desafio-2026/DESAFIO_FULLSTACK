@@ -32,11 +32,12 @@ const SORTS = {
 const PAGE_SIZES = [20, 50, 100];
 
 function euros(amount) {
-  return amount.toLocaleString('es-ES') + ' €';
+  return amount.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
 }
 
 // Lista de todas las empresas objetivo de una provincia, con filtros y páginas
-// open: { domain } para abrir directamente la ficha de una empresa (desde el top 5 del panel)
+// open: { domain } para abrir directamente la ficha de una empresa (desde el top 5 del panel);
+//       { domain: null } para cerrar la ficha que haya abierta y enseñar la lista ("Ver todas")
 // onChange: aviso al mapa para que refresque su top 5 cuando alguien guarda una empresa
 export default function CompanyList({ province, onClose, open, onChange }) {
   const [filters, setFilters] = useState({
@@ -91,9 +92,16 @@ export default function CompanyList({ province, onClose, open, onChange }) {
     };
   }, [province.code, filters, pageSize, page, reload]);
 
-  // Si el panel pide abrir una empresa, abrimos su ficha
+  // El panel pide abrir la ficha de una empresa, o volver a la lista ("Ver todas")
   useEffect(() => {
-    if (open?.domain) openCompany(open.domain);
+    if (!open) return;
+    if (open.domain) {
+      openCompany(open.domain);
+    } else {
+      // "company" es el de este render: si hay una ficha abierta, volvemos a la lista
+      if (company) backToList();
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, [open]);
 
   // Al cambiar un filtro volvemos a la primera página
@@ -117,6 +125,7 @@ export default function CompanyList({ province, onClose, open, onChange }) {
     }
   }
 
+  // Al salir de una ficha pedimos otra vez la lista y el top 5, por si se ha guardado la empresa
   function backToList() {
     setCompany(null);
     setReload((n) => n + 1);
@@ -254,8 +263,8 @@ export default function CompanyList({ province, onClose, open, onChange }) {
 
       <div className="pager">
         <span>
-          {from.toLocaleString('es-ES')}-{to.toLocaleString('es-ES')} de{' '}
-          {data.total.toLocaleString('es-ES')}
+          {from.toLocaleString('es-ES', { useGrouping: 'always' })}-{to.toLocaleString('es-ES', { useGrouping: 'always' })} de{' '}
+          {data.total.toLocaleString('es-ES', { useGrouping: 'always' })}
         </span>
         <label>
           Por página

@@ -96,7 +96,8 @@ export default function MapPage() {
           error={error}
           onClear={clearSelection}
           onShowAll={() => {
-            setOpenCompany(null);
+            // Objeto nuevo en cada clic: si hay una ficha abierta, la lista la cierra
+            setOpenCompany({ domain: null });
             setShowAll(true);
           }}
           onOpenCompany={handleOpenCompany}

@@ -56,6 +56,11 @@
   gap: 12px;
 }
 
+/* Descargar CSV: a la derecha de los filtros */
+.team-download {
+  margin-left: auto;
+}
+
 .team-select {
   min-height: 44px;
   min-width: 220px;
@@ -305,8 +310,10 @@
     width: 100%;
   }
 
-  .team-select {
+  .team-select,
+  .team-download {
     flex: 1 1 100%;
+    margin-left: 0;
   }
 
   .team-totals {

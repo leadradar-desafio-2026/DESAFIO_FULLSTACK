@@ -1,7 +1,7 @@
 import OwnerTag from './OwnerTag';
 
 function euros(amount) {
-  return amount.toLocaleString('es-ES') + ' €';
+  return amount.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
 }
 
 // Panel de la derecha del mapa: cifras de la provincia y sus 5 mejores empresas
@@ -38,11 +38,11 @@ export default function ProvincePanel({
 
       <div className="kpis">
         <div>
-          <strong>{summary.companies.toLocaleString('es-ES')}</strong>
+          <strong>{summary.companies.toLocaleString('es-ES', { useGrouping: 'always' })}</strong>
           <span>empresas objetivo</span>
         </div>
         <div title="Empresas objetivo con probabilidad de compra del 50 % o más">
-          <strong>{(summary.qualified || 0).toLocaleString('es-ES')}</strong>
+          <strong>{(summary.qualified || 0).toLocaleString('es-ES', { useGrouping: 'always' })}</strong>
           <span>leads cualificados</span>
         </div>
         <div>
@@ -81,7 +81,7 @@ export default function ProvincePanel({
 
       {province && summary.companies > 0 && (
         <button type="button" className="show-all" onClick={onShowAll}>
-          Ver todas ({summary.companies.toLocaleString('es-ES')})
+          Ver todas ({summary.companies.toLocaleString('es-ES', { useGrouping: 'always' })})
         </button>
       )}
     </aside>

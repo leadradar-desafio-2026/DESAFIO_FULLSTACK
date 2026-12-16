@@ -11,7 +11,7 @@ const STATUSES = [
 ];
 
 function euros(amount) {
-  return (amount || 0).toLocaleString('es-ES') + ' €';
+  return (amount || 0).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
 }
 
 export default function LeadsPage() {

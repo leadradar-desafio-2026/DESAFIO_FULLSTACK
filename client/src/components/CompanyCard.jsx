@@ -34,7 +34,7 @@ const PLAN = {
 };
 
 function euros(amount) {
-  return amount.toLocaleString('es-ES') + ' €';
+  return amount.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
 }
 
 // onSaved: aviso opcional para que la pantalla de fuera refresque quién lleva cada empresa

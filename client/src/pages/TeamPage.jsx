@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { getTeamLeads, getSalespeople } from '../services/api';
 import AddSalespersonForm from '../components/AddSalespersonForm';
+import { leadsToCsv, downloadCsv } from '../utils/exportCsv';
 import '../styles/team.css';
 
 function euros(amount) {
-  return (amount || 0).toLocaleString('es-ES') + ' €';
+  return (amount || 0).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
 }
 
 const STATUS_LABEL = {
@@ -70,6 +71,12 @@ export default function TeamPage() {
     const statusOk = statusFilter === 'todos' || lead.status === statusFilter;
     return repOk && statusOk;
   });
+
+  // Descarga los leads que se ven ahora (con los filtros de comercial y estado aplicados)
+  function handleDownload() {
+    const today = new Date().toISOString().slice(0, 10);
+    downloadCsv(`leads-equipo-${today}.csv`, leadsToCsv(filteredLeads, { withSalesperson: true }));
+  }
 
   function handleAdded(user) {
     setSalespeople((prev) => [...prev, { ...user, leads: 0 }].sort((a, b) => a.name.localeCompare(b.name)));
@@ -202,6 +209,15 @@ export default function TeamPage() {
                       </option>
                     ))}
                   </select>
+
+                  <button
+                    type="button"
+                    className="btn team-download"
+                    onClick={handleDownload}
+                    disabled={filteredLeads.length === 0}
+                  >
+                    Descargar CSV
+                  </button>
                 </div>
 
                 <div className="team-table-wrap">
