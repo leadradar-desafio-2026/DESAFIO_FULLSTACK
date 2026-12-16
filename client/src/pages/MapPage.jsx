@@ -3,7 +3,7 @@ import HeatMap from '../components/HeatMap';
 import MapLegend from '../components/MapLegend';
 import ProvincePanel from '../components/ProvincePanel';
 import CompanyList from '../components/CompanyList';
-import { getProvinces, getProvinceCompanies } from '../services/api';
+import { getProvinces, getCompanyList } from '../services/api';
 import '../styles/map.css';
 
 export default function MapPage() {
@@ -36,11 +36,27 @@ export default function MapPage() {
     setLoadingTop(true);
 
     try {
-      setTop(await getProvinceCompanies(province.code));
+      setTop(await loadTop(province.code));
     } catch (err) {
       setError(err.message);
     } finally {
       setLoadingTop(false);
+    }
+  }
+
+  // Las 5 con más valor esperado, sacadas del listado (con sesión) para saber quién lleva cada una
+  async function loadTop(code) {
+    const list = await getCompanyList({ province: code, sort: 'expected_value', limit: 20 });
+    return list.items.slice(0, 5);
+  }
+
+  // Al guardar una empresa o volver de una ficha, refrescamos el top 5 (quién lleva cada una)
+  async function refreshTop() {
+    if (!selected) return;
+    try {
+      setTop(await loadTop(selected.code));
+    } catch {
+      // si falla, se queda el top que había
     }
   }
 
@@ -92,6 +108,7 @@ export default function MapPage() {
           key={selected.code}
           province={selected}
           open={openCompany}
+          onChange={refreshTop}
           onClose={() => setShowAll(false)}
         />
       )}

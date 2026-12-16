@@ -37,7 +37,8 @@ function euros(amount) {
 
 // Lista de todas las empresas objetivo de una provincia, con filtros y páginas
 // open: { domain } para abrir directamente la ficha de una empresa (desde el top 5 del panel)
-export default function CompanyList({ province, onClose, open }) {
+// onChange: aviso al mapa para que refresque su top 5 cuando alguien guarda una empresa
+export default function CompanyList({ province, onClose, open, onChange }) {
   const [filters, setFilters] = useState({
     sector: '',
     plan: '',
@@ -119,6 +120,7 @@ export default function CompanyList({ province, onClose, open }) {
   function backToList() {
     setCompany(null);
     setReload((n) => n + 1);
+    onChange?.();
   }
 
   // Ficha de una empresa: la misma de "Analizar", con "Guardar en mis leads"
@@ -128,7 +130,7 @@ export default function CompanyList({ province, onClose, open }) {
         <button type="button" className="link-button" onClick={backToList}>
           ← Volver a la lista
         </button>
-        <CompanyCard company={company} />
+        <CompanyCard company={company} onSaved={onChange} />
       </section>
     );
   }

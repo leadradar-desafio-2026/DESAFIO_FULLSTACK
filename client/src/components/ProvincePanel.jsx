@@ -1,3 +1,5 @@
+import OwnerTag from './OwnerTag';
+
 function euros(amount) {
   return amount.toLocaleString('es-ES') + ' €';
 }
@@ -65,6 +67,7 @@ export default function ProvincePanel({
                 <span className="top-name">
                   <strong>{company.name}</strong>
                   <small>{company.domain}</small>
+                  <OwnerTag owner={company.owner} />
                 </span>
                 <span className="top-value">
                   <strong>{Math.round(company.purchase_probability * 100)} %</strong>
