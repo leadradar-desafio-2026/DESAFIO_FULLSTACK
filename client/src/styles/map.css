@@ -64,9 +64,18 @@
   gap: 8px 12px;
 }
 
-/* Desplegable de provincias, con forma de botón y una flecha */
-.province-select {
+/* Selector de provincia: lista propia en el ordenador, desplegable nativo en el móvil */
+.province-picker {
+  position: relative;
   margin-left: auto;
+}
+
+.province-select--native {
+  display: none;
+}
+
+/* Botón con forma de desplegable y una flecha */
+.province-select {
   min-height: 44px;
   max-width: 100%;
   padding: 0 40px 0 14px;
@@ -90,6 +99,63 @@
 .province-select option {
   background: var(--panel);
   color: var(--text);
+}
+
+.province-select--custom {
+  min-width: 220px;
+  text-align: left;
+}
+
+.province-select--custom[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+/* Lista desplegada */
+.province-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: 260px;
+  max-height: 340px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.province-menu:focus {
+  outline: none;
+}
+
+.province-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.province-option.is-active {
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.province-option.is-selected {
+  color: var(--muted);
+}
+
+.province-option-check {
+  color: var(--accent);
 }
 
 .province-panel-head h2 {
@@ -217,9 +283,22 @@
     order: -1;
   }
 
-  .province-select {
+  .province-picker {
     width: 100%;
     margin-left: 0;
+  }
+
+  .province-select {
+    width: 100%;
+  }
+
+  .province-select--custom,
+  .province-menu {
+    display: none;
+  }
+
+  .province-select--native {
+    display: block;
   }
 }
 
