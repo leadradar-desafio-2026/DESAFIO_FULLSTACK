@@ -25,6 +25,7 @@ Proyecto del Desafío de Tripulaciones de The Bridge (2026) para Hornetsecurity.
 - [Arquitectura](#arquitectura)
 - [Stack](#stack)
 - [Arrancar en local](#arrancar-en-local)
+- [Datos de empresas](#datos-de-empresas)
 - [API](#api)
 - [Seguridad](#seguridad)
 - [Tests y CI](#tests-y-ci)
@@ -53,7 +54,7 @@ El **mapa de calor** enseña en qué provincias se concentra el valor esperado, 
   añadir notas y **exportarlas a CSV** para abrirlas en Excel.
 - 👔 **Vista del jefe**: los leads de todo el equipo y alta de nuevos comerciales.
 - 📱 **Mobile first**: pensada para usarse también desde el móvil.
-- 🏢 **5000 empresas** del CSV de Data mientras llega su API (plan B: el back lee un mock con el mismo formato).
+- 🏢 **Empresas de la API de Data**, con un mock de 5000 empresas como plan B si la API no responde.
 
 ## Arquitectura
 
@@ -116,7 +117,7 @@ npm run dev              # http://localhost:3000/api/health
 | `DATABASE_URL` | Conexión a PostgreSQL, p. ej. `postgresql://postgres:CONTRASEÑA@localhost:5432/leadradar` |
 | `DATABASE_SSL` | `true` solo si la base lo pide (la URL externa de Render) |
 | `DEMO_PASSWORD` | Contraseña de los usuarios de la demo (mínimo 10 caracteres) |
-| `DATA_API_URL` / `DATA_API_KEY` | API de Data (aún sin usar: de momento se lee el mock) |
+| `DATA_API_URL` / `DATA_API_KEY` | API de Data. Si faltan, el back usa el mock (ver [Datos de empresas](#datos-de-empresas)) |
 
 > ⚠️ No ejecutes `npm run db:setup` contra la base de datos de producción: cambia las contraseñas de la demo.
 
@@ -132,13 +133,22 @@ npm run dev              # http://localhost:5173
 Por defecto el front usa el back local. Para probarlo contra el de Render:
 `API_PROXY=https://leadradar-api-s0z3.onrender.com`.
 
+## Datos de empresas
+
+- Los datos vienen de la API del equipo de Data (`/v1/companies`, cabecera `X-API-Key`).
+- Variables: `DATA_API_URL` y `DATA_API_KEY`. En producción están en Render → Environment.
+  La clave nunca se sube al repo: en `.env.example` está vacía.
+- Si no se ponen, o la API falla, el back usa `server/mock/companies.json` (mismos datos).
+- Para comprobar el origen: `GET /api/health` → `"data": "api"` o `"mock"`
+  (`"sin cargar"` si todavía nadie ha pedido empresas).
+
 ## API
 
 Todas las rutas empiezan por `/api` y responden JSON. Los errores llegan como `{ "error": "mensaje" }`.
 
 | Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| GET | `/health` | Público | Comprueba que el back está vivo |
+| GET | `/health` | Público | Comprueba que el back está vivo y de dónde salen los datos (`api` o `mock`) |
 | GET | `/companies/:domain` | Público | Ficha de una empresa |
 | GET | `/companies` | Sesión | Listado con filtros y páginas (ver abajo) |
 | GET | `/provinces` | Público | Empresas objetivo y valor esperado por provincia |
