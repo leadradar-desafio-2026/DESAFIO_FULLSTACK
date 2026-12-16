@@ -260,4 +260,8 @@ Proyecto del **Desafío de Tripulaciones** de The Bridge, hecho por tres equipos
 | 📊 **Data** | Datos de las empresas y modelo de probabilidad de compra |
 | 🛡️ **Ciberseguridad** | Criterios de seguridad y revisión de las PR a `main` |
 
-<!-- TODO: añadir los nombres (y GitHub/LinkedIn si quieren) de cada miembro -->
+Participantes de fullstack:
+- Leonardo Delgado Rodríguez
+- Mariela Velasquez Canache
+- Carlos Rodríguez Ruiz
+
