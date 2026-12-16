@@ -51,9 +51,13 @@ El **mapa de calor** enseña en qué provincias se concentra el valor esperado, 
 - 📋 **Ver todas las empresas de una provincia**: con filtros (sector, plan, probabilidad), orden y páginas.
 - 🔐 **Login** con sesión segura en cookie y dos roles: *comercial* y *jefe*.
 - ⭐ **Mis leads**: guardar empresas, marcar su estado (pendiente, llamado, interesado, descartado),
-  añadir notas y **exportarlas a CSV** para abrirlas en Excel.
-- 👔 **Vista del jefe**: los leads de todo el equipo y alta de nuevos comerciales.
-- 📱 **Mobile first**: pensada para usarse también desde el móvil.
+  añadir notas (se leen enteras en una ventana) y **exportarlas a CSV** para abrirlas en Excel.
+- 🤝 **Quién lleva cada empresa**: la ficha, el top 5 y las listas avisan si ya la lleva otro comercial,
+  así dos comerciales no persiguen el mismo lead.
+- 👔 **Vista del jefe**: los leads de todo el equipo, estadísticas por comercial, CSV del equipo con filtros
+  y alta de nuevos comerciales.
+- 📱 **Mobile first**: pensada para usarse también desde el móvil (en el móvil, la provincia se elige en un selector).
+- ⏳ **Carga clara**: mientras llegan los datos se ve la forma de la pantalla (skeleton), nunca una pantalla vacía.
 - 🏢 **Empresas de la API de Data**, con un mock de 5000 empresas como plan B si la API no responde.
 
 ## Arquitectura
@@ -80,7 +84,9 @@ flowchart LR
   (`client/vercel.json`) y en local lo hace el proxy de Vite (`client/vite.config.js`). Así la cookie de sesión
   es del mismo sitio y no hace falta abrir CORS a todo.
 - Los datos de las empresas se leen en un único archivo (`server/services/companies.service.js`):
-  cuando la API de Data esté lista, solo cambia ese archivo.
+  pide las empresas a la API de Data y, si no responde, usa el mock. El resto del back no sabe de dónde vienen.
+- Un GitHub Action (`keep-alive.yml`) llama cada 10 min al back y a la API de Data para que Render
+  no los duerma (en el plan gratis se duermen tras 15 min y tardan ~50 s en despertar).
 
 ## Stack
 
@@ -106,6 +112,7 @@ cd server
 cp .env.example .env     # y rellénalo (ver tabla)
 npm install
 npm run db:setup         # crea las tablas y los usuarios de la demo
+npm run db:demo          # opcional: 15 comerciales de demo con sus leads
 npm run dev              # http://localhost:3000/api/health
 ```
 
@@ -120,6 +127,7 @@ npm run dev              # http://localhost:3000/api/health
 | `DATA_API_URL` / `DATA_API_KEY` | API de Data. Si faltan, el back usa el mock (ver [Datos de empresas](#datos-de-empresas)) |
 
 > ⚠️ No ejecutes `npm run db:setup` contra la base de datos de producción: cambia las contraseñas de la demo.
+> `npm run db:demo` se puede lanzar varias veces: solo rehace los leads de sus 15 comerciales.
 
 **2. Front**
 
@@ -151,6 +159,7 @@ Todas las rutas empiezan por `/api` y responden JSON. Los errores llegan como `{
 | GET | `/health` | Público | Comprueba que el back está vivo y de dónde salen los datos (`api` o `mock`) |
 | GET | `/companies/:domain` | Público | Ficha de una empresa |
 | GET | `/companies` | Sesión | Listado con filtros y páginas (ver abajo) |
+| GET | `/companies/:domain/owner` | Sesión | Qué comercial lleva la empresa (o `null` si está libre) |
 | GET | `/provinces` | Público | Empresas objetivo y valor esperado por provincia |
 | GET | `/provinces/:code/companies` | Público | Top 5 de una provincia |
 | POST | `/auth/login` | Público | Inicia sesión (deja la cookie) |
@@ -191,7 +200,9 @@ Aplicamos los criterios de revisión del equipo de Ciberseguridad, que revisa to
 - **Validación estricta de entradas**: campos o parámetros que no se esperan → `400`.
 - **Cabeceras seguras con helmet**, `Cache-Control: no-store` en la API y errores sin detalles internos.
 - **Exportar a CSV sin inyección de fórmulas** en Excel.
-- **`npm audit` en el CI** y permisos mínimos en el GitHub Action.
+- **Registro de eventos de seguridad**: logins, logouts, accesos denegados, límites superados, altas de
+  comerciales y errores del servidor. Una línea JSON por evento, sin contraseñas, cookies, tokens ni emails.
+- **`npm audit` en el CI**, **Dependabot** para las dependencias y permisos mínimos en los GitHub Actions.
 
 ## Tests y CI
 
@@ -202,11 +213,13 @@ npm test
 
 - **Vitest + Supertest**: llaman a la app de verdad sin arrancar el servidor ni abrir puertos.
 - **pg-mem**: una base de datos PostgreSQL en memoria, para probar login y leads sin instalar nada.
+- **API de Data**: tests de la conexión y de que el back pasa al mock si la API falla.
 - Los tests comprueban la forma y las reglas (orden, filtros, códigos de error), **no cifras exactas**:
   así no se rompen cuando Data actualiza los datos.
 
 En cada PR a `develop` o `main`, el GitHub Action (`.github/workflows/tests.yml`) pasa los tests del back,
 comprueba que el front compila y revisa las dependencias con `npm audit`.
+Aparte, `keep-alive.yml` mantiene despiertos el back y la API de Data (ver [Arquitectura](#arquitectura)).
 
 ## Estructura de carpetas
 
@@ -225,9 +238,16 @@ server/                 Back (Node + Express)
 ├── controllers/        Validan la petición y deciden la respuesta
 ├── services/           Lógica y acceso a datos
 ├── middlewares/        Sesión, roles, seguridad y errores
-├── db/                 Esquema SQL y script de preparación
+├── utils/              Validación, errores, cookie de sesión y registro de seguridad
+├── db/                 Esquema SQL, preparación (db:setup) y equipo de demo (db:demo)
+├── scripts/            Convierte el CSV de Data al mock
 ├── mock/               Empresas de Data (plan B)
 └── test/               Tests con Vitest
+
+.github/
+├── workflows/          tests.yml (CI) y keep-alive.yml (ping a Render)
+├── dependabot.yml      Avisa cada semana de dependencias por actualizar
+└── CODEOWNERS          Ciberseguridad revisa las PR
 ```
 
 ## Equipo
