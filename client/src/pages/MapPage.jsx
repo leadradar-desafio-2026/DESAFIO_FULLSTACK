@@ -81,7 +81,7 @@ export default function MapPage() {
     <section className="map-page">
       <h1 className="page-title">Mapa de calor</h1>
       <p className="muted page-lead">
-        Dónde está el valor esperado de las pymes objetivo. Toca una provincia para ver sus
+        Dónde está el valor esperado de las pymes objetivo. Elige una provincia para ver sus
         mejores empresas.
       </p>
 
@@ -105,6 +105,7 @@ export default function MapPage() {
           loadingTotals={loadingTotals}
           error={error}
           onClear={clearSelection}
+          onSelect={handleSelect}
           onShowAll={() => {
             // Objeto nuevo en cada clic: si hay una ficha abierta, la lista la cierra
             setOpenCompany({ domain: null });

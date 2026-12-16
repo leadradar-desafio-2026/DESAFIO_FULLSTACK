@@ -59,9 +59,37 @@
 
 .province-panel-head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+}
+
+/* Desplegable de provincias, con forma de botón y una flecha */
+.province-select {
+  margin-left: auto;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 40px 0 14px;
+  appearance: none;
+  background: var(--panel)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fbba05' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* con menos, el iPhone hace zoom al tocarlo */
+  cursor: pointer;
+}
+
+.province-select:hover,
+.province-select:focus-visible {
+  border-color: var(--accent);
+}
+
+.province-select option {
+  background: var(--panel);
+  color: var(--text);
 }
 
 .province-panel-head h2 {
@@ -182,6 +210,16 @@
   .province-panel {
     padding-left: 0;
     border-left: 0;
+  }
+
+  /* En el móvil el mapa es difícil de tocar: primero el panel con el selector y las cifras, el mapa debajo */
+  .map-layout .province-panel {
+    order: -1;
+  }
+
+  .province-select {
+    width: 100%;
+    margin-left: 0;
   }
 }
 

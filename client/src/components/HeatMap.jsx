@@ -11,6 +11,9 @@ export const COLORS = ['#0f3a52', '#00648f', '#009fe3', '#fbba05'];
 const EMPTY = '#0c2c40';
 
 const provinces = feature(spain, spain.objects.provinces);
+
+// Código y nombre de cada provincia, para el selector del panel (en el móvil es más cómodo que tocar el mapa)
+export const PROVINCES = provinces.features.map((p) => ({ code: p.id, name: p.properties.name }));
 const projection = geoConicConformalSpain().fitSize([WIDTH, HEIGHT], provinces);
 const drawPath = geoPath(projection);
 

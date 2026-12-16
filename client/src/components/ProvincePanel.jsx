@@ -1,5 +1,6 @@
 import Skeleton, { SkeletonArea, SkeletonRows } from './Skeleton';
 import OwnerTag from './OwnerTag';
+import { PROVINCES } from './HeatMap';
 
 function euros(amount) {
   return amount.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
@@ -14,6 +15,7 @@ export default function ProvincePanel({
   loadingTotals,
   error,
   onClear,
+  onSelect,
   onShowAll,
   onOpenCompany,
 }) {
@@ -27,6 +29,16 @@ export default function ProvincePanel({
         expectedValue: all.reduce((sum, t) => sum + t.expectedValue, 0),
       };
 
+  // Solo las provincias con empresas objetivo, por orden alfabético
+  const options = PROVINCES.filter((p) => totals[p.code]?.companies > 0).sort((a, b) =>
+    a.name.localeCompare(b.name, 'es'),
+  );
+
+  function handlePick(event) {
+    const picked = options.find((p) => p.code === event.target.value);
+    if (picked) onSelect(picked);
+  }
+
   return (
     <aside className="province-panel">
       <div className="province-panel-head">
@@ -35,6 +47,24 @@ export default function ProvincePanel({
           <button type="button" className="link-button" onClick={onClear}>
             Quitar ×
           </button>
+        )}
+        {/* Desplegable nativo: en el móvil abre la lista del sistema, mucho más fácil que tocar una provincia pequeña */}
+        {options.length > 0 && (
+          <select
+            className="province-select"
+            value=""
+            onChange={handlePick}
+            aria-label="Elegir provincia"
+          >
+            <option value="" disabled>
+              {province ? 'Cambiar provincia' : 'Seleccionar provincia'}
+            </option>
+            {options.map((p) => (
+              <option key={p.code} value={p.code} disabled={p.code === province?.code}>
+                {p.name}
+              </option>
+            ))}
+          </select>
         )}
       </div>
 
@@ -67,7 +97,9 @@ export default function ProvincePanel({
         </div>
       )}
 
-      {!province && <p className="muted">Toca una provincia para ver sus mejores empresas.</p>}
+      {!province && (
+        <p className="muted">Toca una provincia en el mapa o elígela en la lista para ver sus mejores empresas.</p>
+      )}
       {province && loading && <SkeletonRows rows={5} height="52px" label="Cargando sus mejores empresas…" />}
       {province && error && <p role="alert">{error}</p>}
       {province && !loading && !error && top.length === 0 && (
