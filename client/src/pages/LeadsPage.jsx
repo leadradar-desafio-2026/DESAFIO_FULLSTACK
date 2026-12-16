@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { leadsToCsv, downloadCsv } from '../utils/exportCsv';
 import { getMyLeads, updateLead, deleteLead } from '../services/api';
+import NoteDialog from '../components/NoteDialog';
 import '../styles/leads.css';
 
 const STATUSES = [
@@ -21,6 +22,8 @@ export default function LeadsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [savingId, setSavingId] = useState(null);
+  // Lead cuya nota está abierta en la ventanita (null = cerrada)
+  const [noteLead, setNoteLead] = useState(null);
 
   useEffect(() => {
     getMyLeads()
@@ -57,6 +60,13 @@ export default function LeadsPage() {
     } finally {
       setSavingId(null);
     }
+  }
+
+  // Guardar desde la ventanita: si falla, el error lo enseña la propia ventanita
+  async function handleSaveNoteFromDialog(id, text) {
+    const updated = await updateLead(id, { note: text });
+    setLeads((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    setNotes((prev) => ({ ...prev, [id]: updated.note ?? text }));
   }
 
   async function handleDelete(id) {
@@ -197,6 +207,23 @@ export default function LeadsPage() {
                   />
                   <button
                     type="button"
+                    className="lead-note-open"
+                    aria-label={`Abrir la nota entera de ${lead.company?.name || lead.domain}`}
+                    title="Ver y editar la nota entera"
+                    onClick={() => setNoteLead(lead)}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <path
+                        d="M9.5 2.5h4v4M13.5 2.5 8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
                     className="link-button"
                     disabled={savingId === lead.id}
                     onClick={() => handleSaveNote(lead.id)}
@@ -218,6 +245,17 @@ export default function LeadsPage() {
             ))}
           </div>
         </>
+      )}
+
+      {noteLead && (
+        <NoteDialog
+          title={noteLead.company?.name || noteLead.domain}
+          subtitle={noteLead.domain}
+          note={notes[noteLead.id] ?? noteLead.note}
+          editable
+          onSave={(text) => handleSaveNoteFromDialog(noteLead.id, text)}
+          onClose={() => setNoteLead(null)}
+        />
       )}
     </section>
   );
