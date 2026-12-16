@@ -1,179 +1,225 @@
-/* Pantalla Analizar sin ninguna empresa abierta: presentación, cifras, mejores leads y ejemplos */
+/* Pantalla Analizar: título y buscador en el centro, cifras en una línea y las 5 mejores abajo */
 .home-intro {
-  margin-bottom: 16px;
+  margin: 56px auto 28px;
+  max-width: 720px;
+  text-align: center;
 }
 
 .home-intro h1 {
-  font-size: 26px;
-  margin-bottom: 4px;
+  font-size: 56px;
+  margin-bottom: 12px;
 }
 
 .home-intro p {
   color: var(--muted);
-  max-width: 680px;
+  font-size: 17px;
+}
+
+/* Buscador centrado. Con una ficha abierta: "Volver" a la izquierda y el buscador en medio */
+.analyze-top {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.analyze-top--ficha {
+  max-width: none;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px) 1fr;
+  align-items: center;
+  gap: 0 16px;
+  margin-bottom: 8px;
+}
+
+.analyze-top--ficha .back-home {
+  justify-self: start;
+}
+
+.analyze-top--ficha .search {
+  grid-column: 2;
+  margin-bottom: 0;
+}
+
+.analyze-top--ficha .search-error,
+.analyze-top--ficha .muted {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  text-align: center;
 }
 
 .home {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
-.home-kpis {
+.home-kpis,
+.home-examples {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 32px;
-  padding: 16px 20px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.home-kpi strong {
-  display: block;
-  font-size: 24px;
-}
-
-.home-kpi span {
-  font-size: 12px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 28px;
   color: var(--muted);
+  text-align: center;
 }
 
-.home-map-link {
-  margin-left: auto;
+.home-kpis strong {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.home-kpis .accent {
+  color: var(--accent);
+}
+
+.home-kpis .link-button,
+.home-examples .link-button {
+  min-height: 44px;
   background: none;
   border: 0;
-  color: var(--accent);
+  font-size: 15px;
   cursor: pointer;
 }
 
-.home-columns {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 12px;
-  align-items: start;
+.home-examples {
+  gap: 0 18px;
+  font-size: 15px;
 }
 
-.home-box {
-  padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.home-box h2 {
-  font-size: 16px;
-}
-
-.home-hint {
-  margin-bottom: 10px;
-  font-size: 13px;
+.home-examples small {
   color: var(--muted);
+}
+
+/* Las 5 mejores: columnas separadas por líneas finas, sin cajas */
+.home-best-wrap {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.home-best-wrap h2 {
+  margin-bottom: 16px;
 }
 
 .home-best {
   list-style: none;
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .home-best li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 20px;
+  border-left: 1px solid var(--line);
+}
+
+.home-best li:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 
 .home-best button {
-  flex: 1;
+  display: grid;
+  gap: 2px;
+  width: 100%;
   min-width: 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px 12px;
-  background: var(--panel2);
-  border: 1px solid transparent;
-  border-radius: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
   text-align: left;
   cursor: pointer;
 }
 
-.home-best button:hover,
-.home-best button:focus-visible,
-.home-example:hover,
-.home-example:focus-visible {
-  border-color: var(--accent);
+.home-best-prob {
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.1;
 }
 
 .home-best-name,
-.home-best-value {
-  display: grid;
-  min-width: 0;
-}
-
-.home-best-name strong {
+.home-best small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.home-best-name {
+  font-weight: 600;
+}
+
+.home-best button:hover .home-best-name {
+  color: var(--azure);
+}
+
+.home-best small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .home-best-value {
-  text-align: right;
-}
-
-.home-best small,
-.home-example small {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.home-examples {
-  display: grid;
-  gap: 8px;
-}
-
-.home-example {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
-  padding: 12px;
-  background: var(--panel2);
-  border: 1px solid transparent;
-  border-radius: 10px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.home-example-tag {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ok);
-}
-
-.home-example--no .home-example-tag {
-  color: var(--muted);
-}
-
-@media (max-width: 760px) {
-  .home-columns {
-    grid-template-columns: 1fr;
-  }
-
-  .home-map-link {
-    margin-left: 0;
-  }
-
-  /* En el móvil la etiqueta del comercial va debajo de la empresa */
-  .home-best li {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .home-best button {
-    flex-basis: 100%;
-  }
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .back-home {
-  margin-bottom: 12px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .home-best {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px 0;
+  }
+
+  .home-best li:nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-intro {
+    margin: 16px auto;
+  }
+
+  .home-intro h1 {
+    font-size: 34px;
+  }
+
+  .home-intro p {
+    font-size: 15px;
+  }
+
+  /* En el móvil "Volver" va encima del buscador */
+  .analyze-top--ficha {
+    grid-template-columns: 1fr;
+  }
+
+  .analyze-top--ficha .search {
+    grid-column: 1;
+  }
+
+  .home-best {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .home-best li,
+  .home-best li:nth-child(3n + 1) {
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .home-best-prob {
+    font-size: 24px;
+  }
 }

@@ -91,24 +91,25 @@ export default function LeadsPage() {
   return (
     <section className="leads-page">
       <div className="leads-head">
-        <h2>Mis leads</h2>
-
-        {leads.length > 0 && (
-          <div className="leads-summary">
-            {STATUSES.map((s) => (
-              <span key={s.value} className="leads-stat">
-                <strong>{countByStatus[s.value]}</strong> {s.label.toLowerCase()}
+        <div>
+          <h1 className="page-title">Mis leads</h1>
+          {leads.length > 0 && (
+            <p className="leads-summary">
+              {STATUSES.map((s) => (
+                <span key={s.value} className={`leads-stat leads-stat--${s.value}`}>
+                  <strong>{countByStatus[s.value]}</strong> {s.label.toLowerCase()}
+                </span>
+              ))}
+              <span className="leads-stat">
+                <strong className="accent">{euros(totalValue)}</strong> valor esperado
               </span>
-            ))}
-            <span className="leads-stat leads-stat--accent">
-              <strong>{euros(totalValue)}</strong> valor esperado
-            </span>
-          </div>
-        )}
+            </p>
+          )}
+        </div>
 
         <button
           type="button"
-          className="lead-btn leads-download"
+          className="btn leads-download"
           onClick={handleDownload}
           disabled={visibleLeads.length === 0}
         >
@@ -119,17 +120,18 @@ export default function LeadsPage() {
       {error && <p role="alert" className="search-error">{error}</p>}
 
       {loading ? (
-        <p>Cargando...</p>
+        <p className="muted">Cargando...</p>
       ) : leads.length === 0 ? (
         <p className="leads-empty">
           Todavía no has guardado empresas. Búscalas en Analizar.
         </p>
       ) : (
         <>
-          <div className="leads-filters">
+          <div className="leads-filters" role="group" aria-label="Filtrar por estado">
             <button
               type="button"
               className={filter === 'todos' ? 'leads-filter-btn active' : 'leads-filter-btn'}
+              aria-pressed={filter === 'todos'}
               onClick={() => setFilter('todos')}
             >
               Todos ({leads.length})
@@ -139,6 +141,7 @@ export default function LeadsPage() {
                 key={s.value}
                 type="button"
                 className={filter === s.value ? 'leads-filter-btn active' : 'leads-filter-btn'}
+                aria-pressed={filter === s.value}
                 onClick={() => setFilter(s.value)}
               >
                 {s.label} ({countByStatus[s.value]})
@@ -147,65 +150,70 @@ export default function LeadsPage() {
           </div>
 
           <div className="leads-list">
+            <div className="lead-row lead-row--head" aria-hidden="true">
+              <span>Empresa</span>
+              <span>Prob.</span>
+              <span>Valor / año</span>
+              <span>Estado</span>
+              <span>Nota</span>
+              <span />
+            </div>
             {visibleLeads.map((lead) => (
-              <article key={lead.id} className="lead-card">
-                <div className="lead-top">
-                  <div>
-                    <h3 className="lead-title">{lead.company?.name || lead.domain}</h3>
-                    <span className="lead-domain">{lead.domain}</span>
-                  </div>
-
-                  <div className="lead-metrics">
-                    <span>
-                      {Math.round((lead.company?.purchase_probability || 0) * 100)} % prob.
-                    </span>
-                    <strong>{euros(lead.company?.expected_value_eur)}</strong>
-                  </div>
+              <article key={lead.id} className={`lead-row lead-row--${lead.status}`}>
+                <div className="lead-company">
+                  <h2 className="lead-title">{lead.company?.name || lead.domain}</h2>
+                  <span className="lead-domain">{lead.domain}</span>
                 </div>
 
-                <div className="lead-controls">
-                  <select
-                    aria-label={`Estado de ${lead.company?.name || lead.domain}`}
-                    className="lead-select"
-                    value={lead.status}
-                    onChange={(e) => handleStatusChange(lead.id, e.target.value)}
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s.value} value={s.value}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
+                <span className="lead-prob">
+                  {Math.round((lead.company?.purchase_probability || 0) * 100)} %
+                </span>
+                <strong className="lead-value">{euros(lead.company?.expected_value_eur)}</strong>
 
+                <select
+                  aria-label={`Estado de ${lead.company?.name || lead.domain}`}
+                  className="lead-select"
+                  value={lead.status}
+                  onChange={(e) => handleStatusChange(lead.id, e.target.value)}
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="lead-note">
                   <input
                     type="text"
                     className="lead-note-input"
                     maxLength={500}
-                    placeholder="Añadir nota (máx. 500 caracteres)..."
+                    placeholder="Añadir nota..."
                     aria-label={`Nota para ${lead.company?.name || lead.domain}`}
                     value={notes[lead.id] ?? ''}
                     onChange={(e) =>
                       setNotes((prev) => ({ ...prev, [lead.id]: e.target.value }))
                     }
                   />
-
                   <button
                     type="button"
-                    className="lead-btn"
+                    className="link-button"
                     disabled={savingId === lead.id}
                     onClick={() => handleSaveNote(lead.id)}
                   >
-                    {savingId === lead.id ? 'Guardando...' : 'Guardar nota'}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="lead-btn lead-btn--danger"
-                    onClick={() => handleDelete(lead.id)}
-                  >
-                    Quitar
+                    {savingId === lead.id ? 'Guardando...' : 'Guardar'}
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  className="lead-remove"
+                  aria-label={`Quitar ${lead.company?.name || lead.domain}`}
+                  title="Quitar lead"
+                  onClick={() => handleDelete(lead.id)}
+                >
+                  ×
+                </button>
               </article>
             ))}
           </div>

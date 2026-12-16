@@ -38,7 +38,7 @@ export default function AddSalespersonForm({ onAdded }) {
 
   return (
     <form className="team-add" onSubmit={handleSubmit}>
-      <h3>Añadir comercial</h3>
+      <h2 className="eyebrow">Añadir comercial</h2>
       <div className="team-add-fields">
         <label>
           Nombre
@@ -60,7 +60,7 @@ export default function AddSalespersonForm({ onAdded }) {
             required
           />
         </label>
-        <button type="submit" className="team-add-btn" disabled={saving}>
+        <button type="submit" className="btn btn--azure team-add-btn" disabled={saving}>
           {saving ? 'Añadiendo...' : 'Añadir'}
         </button>
       </div>

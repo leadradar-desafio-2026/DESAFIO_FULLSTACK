@@ -1,55 +1,44 @@
-.login-screen {
+/* Login: franja azul con el escudo a la izquierda y el formulario centrado en el resto */
+main.login-screen {
+  max-width: none;
   min-height: 100vh;
+  margin: 0;
+  padding: 0;
   display: grid;
-  place-items: center;
-  padding: 20px;
-  background: var(--bg, #0a0f1c);
-  color: var(--text, #e7ecf7);
-}
-
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--panel, #111829);
-  border: 1px solid var(--line, #243050);
-  border-radius: var(--radius, 14px);
-  padding: 28px;
+  grid-template-columns: minmax(280px, 39%) 1fr;
 }
 
 .login-brand {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
+  justify-content: center;
+  gap: 18px;
+  background: #003952;
 }
 
-.login-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--accent, #f5b400);
-  color: #1a1300;
-  font-weight: 800;
-  font-size: 15px;
+.login-brand-name {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
-.login-brand h1 {
-  margin: 0;
-  font-size: 20px;
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: 40px 24px;
 }
 
-.login-subtitle {
-  margin: 0 0 20px;
-  font-size: 14px;
-  color: var(--muted, #8a96b3);
+.login-card h1 {
+  margin-bottom: 28px;
+  font-size: 40px;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .login-field {
@@ -60,47 +49,66 @@
 
 .login-field label {
   font-size: 13px;
-  color: var(--muted, #8a96b3);
+  color: var(--muted);
 }
 
+/* Campos solo con la línea de abajo */
 .login-field input {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line, #243050);
-  background: var(--bg, #0a0f1c);
-  color: var(--text, #e7ecf7);
-  font: inherit;
-  font-size: 14px;
+  min-height: 46px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.login-field input::placeholder {
+  color: #6f8fa3;
 }
 
 .login-field input:focus {
   outline: none;
-  border-color: var(--accent, #f5b400);
+  border-bottom-color: var(--azure);
 }
 
 .login-submit {
-  margin-top: 6px;
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--accent, #f5b400);
-  color: #1a1300;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.login-submit:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+  margin-top: 12px;
+  min-height: 50px;
+  font-size: 16px;
 }
 
 .login-error {
-  margin: 12px 0 0;
+  margin-top: 16px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  font-size: 13px;
+  border-left: 3px solid var(--danger);
+  background: rgba(255, 155, 138, 0.08);
+  color: var(--danger);
+  font-size: 14px;
+}
+
+/* Móvil: el escudo arriba, más pequeño */
+@media (max-width: 760px) {
+  main.login-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-brand {
+    flex-direction: row;
+    padding: 24px;
+  }
+
+  .login-brand svg {
+    width: 56px;
+    height: 56px;
+  }
+
+  .login-card {
+    margin: 0 auto;
+  }
+
+  .login-card h1 {
+    font-size: 30px;
+  }
 }

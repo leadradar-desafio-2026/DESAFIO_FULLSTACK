@@ -1,5 +1,6 @@
+/* Buscador: caja blanca con el botón amarillo dentro */
 .search {
-    margin-bottom: 16px;
+    margin-bottom: 24px;
 }
 
 /* Oculta la etiqueta a la vista, pero los lectores de pantalla la siguen leyendo */
@@ -14,42 +15,67 @@
 
 .search-row {
     display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 6px;
+    padding: 5px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+}
+
+.search-row:focus-within {
+    border-color: var(--azure);
 }
 
 .search-input {
     flex: 1;
     min-width: 0;
-    padding: 12px 16px;
-    background-color: var(--panel2);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    font-size: 16px;
+    min-height: 48px;
+    padding: 0 14px;
+    background: transparent;
+    border: 0;
+    color: var(--bg);
+    font-size: 18px;
     outline: none;
 }
 
-.search-input:focus {
-    border-color: var(--accent);
+.search-input::placeholder {
+    color: #5c7787;
 }
 
 .search-button {
-    padding: 0 24px;
+    padding: 0 26px;
     background-color: var(--accent);
     color: var(--bg);
     border: 0;
-    border-radius: 12px;
+    border-radius: 3px;
     font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     cursor: pointer;
 }
 
+.search-button:hover:not(:disabled) {
+    background: #ffd04d;
+}
+
 .search-button:disabled {
-    opacity: 0.5;
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
 .search-error {
     margin-bottom: 16px;
-    color: var(--bad);
-    font-size: 14px;
+    color: var(--danger);
+    font-size: 15px;
+}
+
+@media (max-width: 760px) {
+    .search-input {
+        font-size: 16px;
+        padding: 0 8px;
+    }
+
+    .search-button {
+        padding: 0 16px;
+    }
 }

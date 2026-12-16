@@ -18,10 +18,10 @@ function euros(amount) {
 export function AnalyzeIntro() {
   return (
     <header className="home-intro">
-      <h1>¿A quién llamamos hoy?</h1>
+      <h1>Analizar empresa</h1>
       <p>
-        Escribe el dominio de una empresa y te decimos si es cliente objetivo, qué plan ofrecerle y
-        cuánto puede valer al año. Los datos vienen del modelo del equipo de Data.
+        Escribe el dominio y te decimos si es cliente objetivo, qué plan ofrecerle y cuánto puede
+        valer al año.
       </p>
     </header>
   );
@@ -61,75 +61,58 @@ export default function AnalyzeHome({ onAnalyze, onGoMap }) {
   return (
     <section className="home" aria-label="Resumen">
       {summary && (
-        <div className="home-kpis">
-          <div className="home-kpi">
-            <strong>{summary.targets.toLocaleString('es-ES')}</strong>
-            <span>empresas objetivo</span>
-          </div>
-          <div className="home-kpi">
-            <strong>{summary.qualified.toLocaleString('es-ES')}</strong>
-            <span>leads cualificados (≥ 50 %)</span>
-          </div>
-          <div className="home-kpi">
-            <strong className="accent">{millions(summary.expectedValue)}</strong>
-            <span>valor esperado al año</span>
-          </div>
-          <button type="button" className="home-map-link" onClick={onGoMap}>
+        <p className="home-kpis">
+          <span>
+            <strong>{summary.targets.toLocaleString('es-ES')}</strong> empresas objetivo
+          </span>
+          <span>
+            <strong>{summary.qualified.toLocaleString('es-ES')}</strong> leads cualificados (≥ 50 %)
+          </span>
+          <span>
+            <strong className="accent">{millions(summary.expectedValue)}</strong> valor esperado al año
+          </span>
+          <button type="button" className="link-button" onClick={onGoMap}>
             Ver en el mapa →
           </button>
-        </div>
+        </p>
       )}
 
-      <div className="home-columns">
-        {best.length > 0 && (
-          <div className="home-box">
-            <h2>Mejores oportunidades</h2>
-            <p className="home-hint">Las empresas con más probabilidad de compra. Toca una para ver su ficha.</p>
-            <ol className="home-best">
-              {best.map((company) => (
-                <li key={company.domain}>
-                  <button type="button" onClick={() => onAnalyze(company.domain)}>
-                    <span className="home-best-name">
-                      <strong>{company.name}</strong>
-                      <small>{company.domain}</small>
-                    </span>
-                    <span className="home-best-value">
-                      <strong>{Math.round(company.purchase_probability * 100)} %</strong>
-                      <small>{euros(company.expected_value_eur)}</small>
-                    </span>
-                  </button>
-                  <OwnerTag owner={company.owner} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+      {examples.length > 0 && (
+        <p className="home-examples">
+          <span>Prueba con un ejemplo:</span>
+          {examples.map((company) => (
+            <button
+              key={company.domain}
+              type="button"
+              className="link-button"
+              onClick={() => onAnalyze(company.domain)}
+            >
+              {company.name} <small>({company.is_target ? 'objetivo' : 'no objetivo'})</small>
+            </button>
+          ))}
+        </p>
+      )}
 
-        {examples.length > 0 && (
-          <div className="home-box">
-            <h2>Prueba con un ejemplo</h2>
-            <p className="home-hint">Un caso de cada tipo, para ver qué responde la app.</p>
-            <div className="home-examples">
-              {examples.map((company) => (
-                <button
-                  key={company.domain}
-                  type="button"
-                  className={`home-example ${company.is_target ? '' : 'home-example--no'}`}
-                  onClick={() => onAnalyze(company.domain)}
-                >
-                  <span className="home-example-tag">
-                    {company.is_target
-                      ? `Objetivo · ${Math.round(company.purchase_probability * 100)} %`
-                      : 'No objetivo'}
+      {best.length > 0 && (
+        <div className="home-best-wrap">
+          <h2 className="eyebrow">Las mejores ahora mismo</h2>
+          <ol className="home-best">
+            {best.map((company) => (
+              <li key={company.domain}>
+                <button type="button" onClick={() => onAnalyze(company.domain)}>
+                  <span className="home-best-prob">
+                    {Math.round(company.purchase_probability * 100)} %
                   </span>
-                  <strong>{company.name}</strong>
+                  <strong className="home-best-name">{company.name}</strong>
                   <small>{company.domain}</small>
+                  <span className="home-best-value">{euros(company.expected_value_eur)}</span>
                 </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+                <OwnerTag owner={company.owner} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }
