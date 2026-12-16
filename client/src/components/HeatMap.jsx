@@ -6,9 +6,9 @@ import spain from 'es-atlas/es/provinces.json';
 const WIDTH = 600;
 const HEIGHT = 500;
 
-// De poco valor (azul oscuro) a mucho valor (amarillo y rojo), como en el mockup
-export const COLORS = ['#1e2948', '#3b4978', '#f5b400', '#ef4444'];
-const EMPTY = '#151d33';
+// De poco valor (azul de la marca) a mucho valor (amarillo)
+export const COLORS = ['#0f3a52', '#00648f', '#009fe3', '#fbba05'];
+const EMPTY = '#0c2c40';
 
 const provinces = feature(spain, spain.objects.provinces);
 const projection = geoConicConformalSpain().fitSize([WIDTH, HEIGHT], provinces);

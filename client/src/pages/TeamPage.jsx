@@ -14,11 +14,20 @@ const STATUS_LABEL = {
   descartado: 'Descartado',
 };
 
+const STATUSES = Object.keys(STATUS_LABEL);
+
+// Contadores vacíos: uno por estado, más el total y el valor
+function emptyCounts() {
+  return { total: 0, pendiente: 0, llamado: 0, interesado: 0, descartado: 0, expectedValue: 0 };
+}
+
 export default function TeamPage() {
   const [leads, setLeads] = useState([]);
   const [salespeople, setSalespeople] = useState([]);
   const [repFilter, setRepFilter] = useState('todos');
   const [statusFilter, setStatusFilter] = useState('todos');
+  // false = leads del equipo (con filtros); true = estadísticas de cada comercial
+  const [showStats, setShowStats] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -36,20 +45,25 @@ export default function TeamPage() {
   // Salen todos los comerciales, también los que aún no tienen leads.
   const byRep = new Map();
   for (const person of salespeople) {
-    byRep.set(person.id, { id: person.id, name: person.name, total: 0, interesados: 0, expectedValue: 0 });
+    byRep.set(person.id, { id: person.id, name: person.name, ...emptyCounts() });
   }
+  const team = emptyCounts();
   for (const lead of leads) {
     const id = lead.user?.id;
     if (!byRep.has(id)) {
-      byRep.set(id, { id, name: lead.user?.name || 'Sin asignar', total: 0, interesados: 0, expectedValue: 0 });
+      byRep.set(id, { id, name: lead.user?.name || 'Sin asignar', ...emptyCounts() });
     }
-    const rep = byRep.get(id);
-    rep.total += 1;
-    if (lead.status === 'interesado') rep.interesados += 1;
-    rep.expectedValue += lead.company?.expected_value_eur || 0;
+    const value = lead.company?.expected_value_eur || 0;
+    for (const counts of [byRep.get(id), team]) {
+      counts.total += 1;
+      if (lead.status in counts) counts[lead.status] += 1;
+      counts.expectedValue += value;
+    }
   }
 
   const reps = [...byRep.values()];
+  // En las estadísticas, primero quien más valor lleva
+  const repsByValue = [...reps].sort((a, b) => b.expectedValue - a.expectedValue || b.total - a.total);
 
   const filteredLeads = leads.filter((lead) => {
     const repOk = repFilter === 'todos' || String(lead.user?.id) === repFilter;
@@ -63,100 +77,183 @@ export default function TeamPage() {
 
   return (
     <section className="team-page">
-      <h2>Equipo</h2>
+      <div className="team-head">
+        <h1 className="page-title">Equipo</h1>
+        {!loading && !error && (
+          <button type="button" className="btn team-toggle" onClick={() => setShowStats((v) => !v)}>
+            {showStats ? 'Leads del equipo' : 'Estadísticas del equipo'}
+          </button>
+        )}
+        {!loading && (
+          <p className="team-summary">
+            {reps.length} comerciales · {team.total} leads ·{' '}
+            <strong className="accent">{euros(team.expectedValue)}</strong>
+          </p>
+        )}
+      </div>
 
       {error && <p role="alert" className="search-error">{error}</p>}
 
       {loading ? (
-        <p>Cargando...</p>
+        <p className="muted">Cargando...</p>
       ) : (
-        <>
-          <AddSalespersonForm onAdded={handleAdded} />
+        <div className="team-layout">
+          <div className="team-main">
+            {showStats ? (
+              <>
+                <h2 className="eyebrow">Estadísticas de cada comercial</h2>
+                <dl className="team-totals">
+                  <div>
+                    <dt>Leads</dt>
+                    <dd>{team.total}</dd>
+                  </div>
+                  {STATUSES.map((status) => (
+                    <div key={status} className={`team-totals--${status}`}>
+                      <dt>{STATUS_LABEL[status]}s</dt>
+                      <dd>{team[status]}</dd>
+                    </div>
+                  ))}
+                  <div>
+                    <dt>Valor esperado</dt>
+                    <dd className="accent">{euros(team.expectedValue)}</dd>
+                  </div>
+                </dl>
 
-          <div className="team-cards">
-            {reps.map((rep) => (
-              <article key={rep.id} className="team-rep-card">
-                <h3>{rep.name}</h3>
-                <div className="team-rep-kpis">
-                  <div>
-                    <strong>{rep.total}</strong>
-                    <span>leads</span>
-                  </div>
-                  <div>
-                    <strong>{rep.interesados}</strong>
-                    <span>interesados</span>
-                  </div>
-                  <div>
-                    <strong className="accent">{euros(rep.expectedValue)}</strong>
-                    <span>valor esperado</span>
-                  </div>
+                <div className="team-table-wrap">
+                  <table className="team-table team-table--stats">
+                    <thead>
+                      <tr>
+                        <th>Comercial</th>
+                        <th>Reparto</th>
+                        <th>Leads</th>
+                        <th title="Pendientes">Pend.</th>
+                        <th title="Llamados">Llam.</th>
+                        <th title="Interesados">Inter.</th>
+                        <th title="Descartados">Desc.</th>
+                        <th>Valor esperado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {repsByValue.map((rep) => (
+                        <tr key={rep.id}>
+                          <td data-label="Comercial">
+                            <strong>{rep.name}</strong>
+                          </td>
+                          <td data-label="Reparto">
+                            <span
+                              className="team-bar"
+                              role="img"
+                              aria-label={STATUSES.map((s) => `${rep[s]} ${STATUS_LABEL[s].toLowerCase()}`).join(', ')}
+                            >
+                              {rep.total > 0 &&
+                                STATUSES.map((s) =>
+                                  rep[s] > 0 ? (
+                                    <span
+                                      key={s}
+                                      className={`team-bar--${s}`}
+                                      style={{ width: `${(rep[s] / rep.total) * 100}%` }}
+                                    />
+                                  ) : null,
+                                )}
+                            </span>
+                          </td>
+                          <td data-label="Leads">{rep.total}</td>
+                          {STATUSES.map((s) => (
+                            <td key={s} data-label={`${STATUS_LABEL[s]}s`}>
+                              {rep[s]}
+                            </td>
+                          ))}
+                          <td data-label="Valor esperado" className="accent">
+                            {euros(rep.expectedValue)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              </article>
-            ))}
+              </>
+            ) : (
+              <>
+                <div className="team-filters">
+                  <select
+                    aria-label="Filtrar por comercial"
+                    className="team-select"
+                    value={repFilter}
+                    onChange={(e) => setRepFilter(e.target.value)}
+                  >
+                    <option value="todos">Todos los comerciales</option>
+                    {reps.map((rep) => (
+                      <option key={rep.id} value={String(rep.id)}>
+                        {rep.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Filtrar por estado"
+                    className="team-select"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="todos">Todos los estados</option>
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {STATUS_LABEL[s]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="team-table-wrap">
+                  <table className="team-table">
+                    <thead>
+                      <tr>
+                        <th>Empresa</th>
+                        <th>Comercial</th>
+                        <th>Estado</th>
+                        <th>Prob.</th>
+                        <th>Valor / año</th>
+                        <th>Nota</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredLeads.map((lead) => (
+                        <tr key={lead.id}>
+                          <td data-label="Empresa">
+                            <strong>{lead.company?.name || lead.domain}</strong>
+                            <small>{lead.domain}</small>
+                          </td>
+                          <td data-label="Comercial">{lead.user?.name || '—'}</td>
+                          <td data-label="Estado">
+                            <span className={`team-status team-status--${lead.status}`}>
+                              {STATUS_LABEL[lead.status] || lead.status}
+                            </span>
+                          </td>
+                          <td data-label="Prob.">
+                            {Math.round((lead.company?.purchase_probability || 0) * 100)} %
+                          </td>
+                          <td data-label="Valor / año" className="accent">
+                            {euros(lead.company?.expected_value_eur)}
+                          </td>
+                          <td data-label="Nota" className="team-note">
+                            {lead.note || '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="muted team-count">
+                  Mostrando {filteredLeads.length} de {leads.length} leads
+                </p>
+              </>
+            )}
           </div>
 
-          <div className="team-filters">
-            <select
-              aria-label="Filtrar por comercial"
-              className="team-select"
-              value={repFilter}
-              onChange={(e) => setRepFilter(e.target.value)}
-            >
-              <option value="todos">Todos los comerciales</option>
-              {reps.map((rep) => (
-                <option key={rep.id} value={String(rep.id)}>
-                  {rep.name}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filtrar por estado"
-              className="team-select"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="todos">Todos los estados</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="llamado">Llamado</option>
-              <option value="interesado">Interesado</option>
-              <option value="descartado">Descartado</option>
-            </select>
-          </div>
-
-          <div className="team-table-wrap">
-            <table className="team-table">
-              <thead>
-                <tr>
-                  <th>Comercial</th>
-                  <th>Empresa</th>
-                  <th>Estado</th>
-                  <th>Prob.</th>
-                  <th>Valor esperado</th>
-                  <th>Nota</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredLeads.map((lead) => (
-                  <tr key={lead.id}>
-                    <td>{lead.user?.name || '—'}</td>
-                    <td>
-                      <strong>{lead.company?.name || lead.domain}</strong>
-                      <br />
-                      <small>{lead.domain}</small>
-                    </td>
-                    <td>
-                      <span className="team-status">{STATUS_LABEL[lead.status] || lead.status}</span>
-                    </td>
-                    <td>{Math.round((lead.company?.purchase_probability || 0) * 100)} %</td>
-                    <td>{euros(lead.company?.expected_value_eur)}</td>
-                    <td>{lead.note || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+          <aside className="team-side">
+            <AddSalespersonForm onAdded={handleAdded} />
+          </aside>
+        </div>
       )}
     </section>
   );

@@ -1,30 +1,41 @@
-/* Etiqueta de quién lleva la empresa. Un color por estado del lead */
+/* Quién lleva la empresa: un punto y el texto, del color del estado del lead */
 .owner-tag {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
+  color: var(--muted);
 }
 
-.owner-tag--free {
-  color: var(--muted, #8a96b3);
-  border-style: dashed;
+.owner-tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Libre: círculo vacío */
+.owner-tag--free::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
 }
 
 .owner-tag--pendiente {
-  color: #cbd5e1;
+  color: var(--st-pendiente);
 }
 
 .owner-tag--llamado {
-  color: #7cc4ff;
+  color: var(--st-llamado);
 }
 
 .owner-tag--interesado {
-  color: #6ee7a0;
+  color: var(--st-interesado);
 }
 
 .owner-tag--descartado {
-  color: #fca5a5;
+  color: var(--st-descartado);
 }

@@ -28,7 +28,7 @@ export default function ProvincePanel({
   return (
     <aside className="province-panel">
       <div className="province-panel-head">
-        <h3>{province ? province.name : 'Toda España'}</h3>
+        <h2>{province ? province.name : 'Toda España'}</h2>
         {province && (
           <button type="button" className="link-button" onClick={onClear}>
             Quitar ×

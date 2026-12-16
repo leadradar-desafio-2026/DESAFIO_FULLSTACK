@@ -76,8 +76,8 @@ export default function MapPage() {
 
   return (
     <section className="map-page">
-      <h2>Mapa de calor</h2>
-      <p className="muted">
+      <h1 className="page-title">Mapa de calor</h1>
+      <p className="muted page-lead">
         Dónde está el valor esperado de las pymes objetivo. Toca una provincia para ver sus
         mejores empresas.
       </p>

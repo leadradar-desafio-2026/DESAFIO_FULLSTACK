@@ -106,21 +106,22 @@ export default function App() {
         {tab === 'analizar' && (
           <>
             {!company && <AnalyzeIntro />}
-            <SearchBar onSearch={handleSearch} loading={loading} value={searched} />
-            {loading && <p>Cargando…</p>}
-            {error && (
-              <p role="alert" className="search-error">
-                {error}
-              </p>
-            )}
-            {company && (
-              <>
+            {/* Con una ficha abierta: "Volver" a la izquierda y el buscador en el centro */}
+            <div className={company ? 'analyze-top analyze-top--ficha' : 'analyze-top'}>
+              {company && (
                 <button type="button" className="link-button back-home" onClick={backToHome}>
                   ← Volver al inicio
                 </button>
-                <CompanyCard company={company} />
-              </>
-            )}
+              )}
+              <SearchBar onSearch={handleSearch} loading={loading} value={searched} />
+              {loading && <p className="muted">Cargando…</p>}
+              {error && (
+                <p role="alert" className="search-error">
+                  {error}
+                </p>
+              )}
+            </div>
+            {company && <CompanyCard company={company} />}
             {!company && !loading && (
               <AnalyzeHome onAnalyze={handleSearch} onGoMap={() => setTab('mapa')} />
             )}
