@@ -37,7 +37,8 @@ function euros(amount) {
   return amount.toLocaleString('es-ES') + ' €';
 }
 
-export default function CompanyCard({ company }) {
+// onSaved: aviso opcional para que la pantalla de fuera refresque quién lleva cada empresa
+export default function CompanyCard({ company, onSaved }) {
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | taken | error
   const [saveError, setSaveError] = useState('');
   // Quién la lleva: undefined = cargando, null = libre, { name, status, mine } = la lleva alguien
@@ -74,6 +75,7 @@ export default function CompanyCard({ company }) {
       const lead = await addLead(company.domain);
       setOwner({ name: '', status: lead.status, mine: true });
       setSaveState('saved');
+      onSaved?.();
     } catch (err) {
       setSaveState('error');
       setSaveError(err.message);

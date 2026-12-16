@@ -165,6 +165,12 @@
   flex-direction: column;
 }
 
+/* La etiqueta del comercial, debajo del dominio y sin estirarse */
+.top-name .owner-tag {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
 .top-value {
   margin-left: auto;
   text-align: right;
