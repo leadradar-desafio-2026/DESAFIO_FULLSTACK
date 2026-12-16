@@ -38,12 +38,15 @@ export default function ProvincePanel({
   return (
     <aside className="province-panel">
       <div className="province-panel-head">
-        <h2>{province ? province.name : 'Toda España'}</h2>
-        {province && (
-          <button type="button" className="link-button" onClick={onClear}>
-            Quitar ×
-          </button>
-        )}
+        {/* Nombre arriba y selector debajo, siempre centrados (da igual lo largo que sea el nombre) */}
+        <div className="province-title">
+          <h2>{province ? province.name : 'España'}</h2>
+          {province && (
+            <button type="button" className="link-button" onClick={onClear}>
+              Quitar ×
+            </button>
+          )}
+        </div>
         {options.length > 0 && (
           <ProvinceDropdown options={options} current={province} onSelect={onSelect} />
         )}
