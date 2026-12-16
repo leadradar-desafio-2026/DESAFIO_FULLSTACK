@@ -94,6 +94,12 @@ main {
     color: var(--accent);
 }
 
+/* Mientras se comprueba la sesión al abrir la web */
+.app-loading {
+    padding: 48px;
+    text-align: center;
+}
+
 /* Botón con aspecto de enlace */
 .link-button {
     background: none;

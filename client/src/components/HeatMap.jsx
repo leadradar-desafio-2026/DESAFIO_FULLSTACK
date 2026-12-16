@@ -60,7 +60,7 @@ export default function HeatMap({ totals, selectedCode, onSelect }) {
             <title>
               {province.properties.name}:{' '}
               {total
-                ? `${total.companies} ${total.companies === 1 ? 'empresa' : 'empresas'} · ${total.expectedValue.toLocaleString('es-ES')} €`
+                ? `${total.companies} ${total.companies === 1 ? 'empresa' : 'empresas'} · ${total.expectedValue.toLocaleString('es-ES', { useGrouping: 'always' })} €`
                 : 'sin empresas objetivo'}
             </title>
           </path>

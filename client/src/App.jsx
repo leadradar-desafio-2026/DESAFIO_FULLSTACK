@@ -96,7 +96,7 @@ export default function App() {
     setTab(next);
   }
 
-  if (checkingSession) return <p>Cargando...</p>;
+  if (checkingSession) return <p className="muted app-loading">Cargando...</p>;
   if (!user) return <LoginPage onLogin={setUser} />;
 
   return (

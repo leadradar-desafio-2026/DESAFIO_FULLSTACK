@@ -11,7 +11,7 @@ function millions(amount) {
 }
 
 function euros(amount) {
-  return amount.toLocaleString('es-ES') + ' €';
+  return amount.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
 }
 
 // Texto de arriba de la pantalla Analizar (va encima del buscador)
@@ -63,10 +63,10 @@ export default function AnalyzeHome({ onAnalyze, onGoMap }) {
       {summary && (
         <p className="home-kpis">
           <span>
-            <strong>{summary.targets.toLocaleString('es-ES')}</strong> empresas objetivo
+            <strong>{summary.targets.toLocaleString('es-ES', { useGrouping: 'always' })}</strong> empresas objetivo
           </span>
           <span>
-            <strong>{summary.qualified.toLocaleString('es-ES')}</strong> leads cualificados (≥ 50 %)
+            <strong>{summary.qualified.toLocaleString('es-ES', { useGrouping: 'always' })}</strong> leads cualificados (≥ 50 %)
           </span>
           <span>
             <strong className="accent">{millions(summary.expectedValue)}</strong> valor esperado al año
