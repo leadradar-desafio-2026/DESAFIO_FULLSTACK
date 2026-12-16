@@ -24,10 +24,10 @@
 .analyze-top--ficha {
   max-width: none;
   display: grid;
-  grid-template-columns: 1fr minmax(0, 560px) 1fr;
+  grid-template-columns: 1fr minmax(0, 420px) 1fr;
   align-items: center;
   gap: 0 16px;
-  margin-bottom: 8px;
+  margin: 8px 0 20px;
 }
 
 .analyze-top--ficha .back-home {
@@ -37,6 +37,17 @@
 .analyze-top--ficha .search {
   grid-column: 2;
   margin-bottom: 0;
+}
+
+/* En la ficha el buscador es secundario: más bajo y compacto que el de la pantalla de inicio */
+.analyze-top--ficha .search-input {
+  min-height: 40px;
+  font-size: 16px;
+}
+
+.analyze-top--ficha .search-button {
+  padding: 0 18px;
+  font-size: 13px;
 }
 
 .analyze-top--ficha .search-error,

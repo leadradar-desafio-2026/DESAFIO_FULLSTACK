@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import OwnerTag from './OwnerTag';
+import Skeleton, { SkeletonArea } from './Skeleton';
 import { getCompany, getCompanyList, getProvinces } from '../services/api';
 import '../styles/analyze-home.css';
 
@@ -27,11 +28,42 @@ export function AnalyzeIntro() {
   );
 }
 
+// La forma del resumen mientras llegan los datos: cifras, ejemplos y las 5 mejores
+function AnalyzeHomeSkeleton() {
+  return (
+    <SkeletonArea label="Cargando resumen…" className="home">
+      <div className="home-kpis">
+        <Skeleton width="170px" height="24px" />
+        <Skeleton width="230px" height="24px" />
+        <Skeleton width="210px" height="24px" />
+      </div>
+      <div className="home-examples">
+        <Skeleton width="460px" height="18px" />
+      </div>
+      <div className="home-best-wrap">
+        {/* El título no depende de los datos: se enseña ya. Las columnas usan la misma lista que las reales */}
+        <h2 className="eyebrow">Las mejores ahora mismo</h2>
+        <ol className="home-best" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <li key={n}>
+              <Skeleton width="70px" height="34px" />
+              <Skeleton width="90%" />
+              <Skeleton width="60%" height="12px" />
+              <Skeleton width="50%" />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </SkeletonArea>
+  );
+}
+
 // Lo que se ve debajo del buscador mientras no hay ninguna empresa abierta
 export default function AnalyzeHome({ onAnalyze, onGoMap }) {
   const [summary, setSummary] = useState(null);
   const [best, setBest] = useState([]);
   const [examples, setExamples] = useState([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -52,11 +84,14 @@ export default function AnalyzeHome({ onAnalyze, onGoMap }) {
       }
       if (top.status === 'fulfilled') setBest(top.value.items.slice(0, 5));
       if (samples.status === 'fulfilled') setExamples(samples.value);
+      setLoaded(true);
     });
     return () => {
       active = false;
     };
   }, []);
+
+  if (!loaded) return <AnalyzeHomeSkeleton />;
 
   return (
     <section className="home" aria-label="Resumen">

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import './SearchBar.css';
 
 // value: lo último que se analizó (por ejemplo, al tocar una empresa de la lista de abajo)
-export default function SearchBar({ onSearch, loading, value = '' }) {
+// placeholder: el texto gris de ayuda; en la ficha invita a analizar otra empresa
+export default function SearchBar({ onSearch, loading, value = '', placeholder = 'empresa.es' }) {
   const [domain, setDomain] = useState(value);
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function SearchBar({ onSearch, loading, value = '' }) {
           type="text"
           value={domain}
           onChange={(event) => setDomain(event.target.value)}
-          placeholder="empresa.es"
+          placeholder={placeholder}
           autoComplete="off"
           maxLength={253}
         />

@@ -3,6 +3,7 @@ import { getTeamLeads, getSalespeople } from '../services/api';
 import AddSalespersonForm from '../components/AddSalespersonForm';
 import NoteDialog from '../components/NoteDialog';
 import { leadsToCsv, downloadCsv } from '../utils/exportCsv';
+import { SkeletonRows } from '../components/Skeleton';
 import '../styles/team.css';
 
 function euros(amount) {
@@ -105,7 +106,7 @@ export default function TeamPage() {
       {error && <p role="alert" className="search-error">{error}</p>}
 
       {loading ? (
-        <p className="muted">Cargando...</p>
+        <SkeletonRows rows={6} label="Cargando el equipo…" />
       ) : (
         <div className="team-layout">
           <div className="team-main">
