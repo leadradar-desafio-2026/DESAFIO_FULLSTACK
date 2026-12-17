@@ -1,6 +1,7 @@
 import Skeleton, { SkeletonArea, SkeletonRows } from './Skeleton';
 import OwnerTag from './OwnerTag';
 import { PROVINCES } from './HeatMap';
+import ProvinceDropdown from './ProvinceDropdown';
 
 function euros(amount) {
   return amount.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
@@ -34,37 +35,20 @@ export default function ProvincePanel({
     a.name.localeCompare(b.name, 'es'),
   );
 
-  function handlePick(event) {
-    const picked = options.find((p) => p.code === event.target.value);
-    if (picked) onSelect(picked);
-  }
-
   return (
     <aside className="province-panel">
       <div className="province-panel-head">
-        <h2>{province ? province.name : 'Toda España'}</h2>
-        {province && (
-          <button type="button" className="link-button" onClick={onClear}>
-            Quitar ×
-          </button>
-        )}
-        {/* Desplegable nativo: en el móvil abre la lista del sistema, mucho más fácil que tocar una provincia pequeña */}
+        {/* Nombre arriba y selector debajo, siempre centrados (da igual lo largo que sea el nombre) */}
+        <div className="province-title">
+          <h2>{province ? province.name : 'España'}</h2>
+          {province && (
+            <button type="button" className="link-button" onClick={onClear}>
+              Quitar ×
+            </button>
+          )}
+        </div>
         {options.length > 0 && (
-          <select
-            className="province-select"
-            value=""
-            onChange={handlePick}
-            aria-label="Elegir provincia"
-          >
-            <option value="" disabled>
-              {province ? 'Cambiar provincia' : 'Seleccionar provincia'}
-            </option>
-            {options.map((p) => (
-              <option key={p.code} value={p.code} disabled={p.code === province?.code}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <ProvinceDropdown options={options} current={province} onSelect={onSelect} />
         )}
       </div>
 

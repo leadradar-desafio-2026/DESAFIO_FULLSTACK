@@ -1,10 +1,12 @@
-// Rellena la app con un equipo comercial de demo: 15 comerciales inventados y entre 6 y 15 leads
+// Rellena la app con un equipo comercial de demo: 15 comerciales inventados y sus leads
 // cada uno, con estados, notas y fechas creíbles. Uso:  npm run db:demo
 //
 // - Todos los usuarios de la demo entran con DEMO_PASSWORD (.env), la misma que Ana, Luis y Marta.
 // - Se puede lanzar varias veces: borra y vuelve a crear SOLO los leads de estos 15 comerciales.
 //   Los leads de Ana, Luis y cualquier otro usuario no se tocan.
-// - Ana y Luis, si tienen menos de 10 leads, reciben algunos más hasta llegar a 10.
+// - Ana, Luis y Marta (la jefa, que también vende), si tienen menos de 6 leads, reciben algunos
+//   más hasta llegar a 6.
+// - En total quedan 94 leads en la app (menos de 100, lo que carga de una vez la pantalla Equipo).
 // - Cada empresa la lleva un solo comercial: nunca se repite un dominio que ya tenga alguien.
 // - Siempre sale lo mismo (números aleatorios con semilla fija), así la demo es repetible.
 import { readFile } from 'node:fs/promises';
@@ -31,12 +33,16 @@ const DEMO_TEAM = [
   { name: 'Rocío Ramos', zone: ['47', '09', '37', '34', '49', '42', '06', '10', '13', '16'] },
 ];
 
-// Usuarios que ya existen y a los que completamos hasta 10 leads
+// Usuarios que ya existen y a los que completamos hasta 6 leads.
+// Marta es la jefa, pero en la demo también trabaja empresas como una comercial más.
 const TOP_UP = [
   { email: 'ana@leadradar.es', zone: ['28'] },
   { email: 'luis@leadradar.es', zone: ['08', '46'] },
+  { email: 'marta@leadradar.es', zone: ['28', '41', '46'] },
 ];
-const TOP_UP_TARGET = 10;
+const TOP_UP_TARGET = 6;
+// Leads que queremos en total en la app, contando los de todos los usuarios
+const TOTAL_LEADS = 94;
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -204,19 +210,12 @@ try {
   const { rows: owned } = await client.query('SELECT domain FROM leads');
   const taken = new Set(owned.map((row) => row.domain));
 
-  // 4. Entre 6 y 15 leads por comercial, de su zona
-  for (const member of team) {
-    const chosen = pickCompanies(byProvince, targets, member.zone, between(6, 15), taken);
-    await insertLeads(client, member.id, chosen);
-    summary.push(`${member.name.padEnd(18)} ${member.email.padEnd(32)} ${chosen.length} leads`);
-  }
-
-  // 5. Ana y Luis, hasta 10 leads (sin tocar los que ya tienen)
+  // 4. Ana, Luis y Marta, hasta 6 leads (sin tocar los que ya tienen)
   for (const user of TOP_UP) {
     const { rows } = await client.query(
       `SELECT u.id, COUNT(l.id)::int AS total FROM users u
        LEFT JOIN leads l ON l.user_id = u.id
-       WHERE u.email = $1 AND u.role = 'comercial' GROUP BY u.id`,
+       WHERE u.email = $1 GROUP BY u.id`,
       [user.email],
     );
     if (!rows[0] || rows[0].total >= TOP_UP_TARGET) continue;
@@ -224,6 +223,23 @@ try {
     const chosen = pickCompanies(byProvince, targets, user.zone, missing, taken);
     await insertLeads(client, rows[0].id, chosen);
     summary.push(`${user.email.padEnd(51)} +${chosen.length} leads`);
+  }
+
+  // 5. Lo que falta hasta 94 se reparte entre los 15 comerciales, a unos más que a otros
+  const { rows: countRows } = await client.query('SELECT COUNT(*)::int AS total FROM leads');
+  const budget = Math.max(0, TOTAL_LEADS - countRows[0].total);
+  const weights = team.map(() => between(6, 15));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const counts = weights.map((w) => Math.floor((w * budget) / sum));
+  // El resto del redondeo, uno a uno a los de más peso
+  const order = weights.map((w, i) => i).sort((a, b) => weights[b] - weights[a]);
+  for (let k = 0, left = budget - counts.reduce((a, b) => a + b, 0); left > 0; k++, left--) {
+    counts[order[k % order.length]]++;
+  }
+  for (const [i, member] of team.entries()) {
+    const chosen = pickCompanies(byProvince, targets, member.zone, counts[i], taken);
+    await insertLeads(client, member.id, chosen);
+    summary.push(`${member.name.padEnd(18)} ${member.email.padEnd(32)} ${chosen.length} leads`);
   }
 
   await client.query('COMMIT');
@@ -235,5 +251,7 @@ try {
 }
 
 console.log(summary.join('\n'));
-console.log(`\nEquipo de demo listo. Todos entran con la contraseña de DEMO_PASSWORD.`);
+const { rows: finalRows } = await pool.query('SELECT COUNT(*)::int AS total FROM leads');
+console.log(`\nLeads en total: ${finalRows[0].total}`);
+console.log(`Equipo de demo listo. Todos entran con la contraseña de DEMO_PASSWORD.`);
 await pool.end();
